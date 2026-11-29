@@ -138,6 +138,8 @@ Shader "Custom/URP_Stylized_HandDrawn"
             half4 fragOutline(Varyings i) : SV_Target { return _OutlineColor; }
             ENDHLSL
         }
+
+        UsePass "Universal Render Pipeline/Lit/ShadowCaster"
     }
     FallBack "Hidden/Universal Render Pipeline/FallbackError"
 }

@@ -1,12 +1,37 @@
 {
   "Version": 1,
   "WorkspaceRootPath": "C:\\Users\\Kyeseng\\Desktop\\Utar\\GitHub\\Project-Anima\\",
-  "Documents": [],
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{DBDA7B95-3D65-6961-E937-74DF79F44EA1}|Assembly-CSharp.csproj|c:\\users\\kyeseng\\desktop\\utar\\github\\project-anima\\assets\\outline and texture\\handdrawn_urp\\handdrawnhatching.shader||{3B902123-F8A7-4915-9F01-361F908088D0}",
+      "RelativeMoniker": "D:0:0:{DBDA7B95-3D65-6961-E937-74DF79F44EA1}|Assembly-CSharp.csproj|solutionrelative:assets\\outline and texture\\handdrawn_urp\\handdrawnhatching.shader||{3B902123-F8A7-4915-9F01-361F908088D0}"
+    }
+  ],
   "DocumentGroupContainers": [
     {
       "Orientation": 0,
       "VerticalTabListWidth": 256,
-      "DocumentGroups": []
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "HandDrawnHatching.shader",
+              "DocumentMoniker": "C:\\Users\\Kyeseng\\Desktop\\Utar\\GitHub\\Project-Anima\\Assets\\Outline and Texture\\HandDrawn_URP\\HandDrawnHatching.shader",
+              "RelativeDocumentMoniker": "Assets\\Outline and Texture\\HandDrawn_URP\\HandDrawnHatching.shader",
+              "ToolTip": "C:\\Users\\Kyeseng\\Desktop\\Utar\\GitHub\\Project-Anima\\Assets\\Outline and Texture\\HandDrawn_URP\\HandDrawnHatching.shader",
+              "RelativeToolTip": "Assets\\Outline and Texture\\HandDrawn_URP\\HandDrawnHatching.shader",
+              "ViewState": "AgIAAFoAAAAAAAAAAAAAAI0AAAA8AAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.002777|",
+              "WhenOpened": "2026-11-28T15:21:34.09Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
     }
   ]
 }
