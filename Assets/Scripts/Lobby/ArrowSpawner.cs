@@ -1,6 +1,5 @@
 
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class ArrowSpawner : MonoBehaviour
@@ -17,16 +16,16 @@ public class ArrowSpawner : MonoBehaviour
     public class ArrowLane
     {
         public ArrowDirection direction;
+
         public RectTransform lane;
         public RectTransform spawnPoint;
-        public Sprite arrowSprite;
+
+        [Header("Arrow Prefab")]
+        public FallingArrow arrowPrefab;
 
         [HideInInspector]
         public FallingArrow lastArrow;
     }
-
-    [Header("Arrow Prefab")]
-    public FallingArrow arrowPrefab;
 
     [Header("Lanes")]
     public ArrowLane[] lanes = new ArrowLane[4];
@@ -70,10 +69,31 @@ public class ArrowSpawner : MonoBehaviour
         if (isSpawning)
             return;
 
-        if (arrowPrefab == null || lanes == null || lanes.Length == 0)
+        if (lanes == null || lanes.Length == 0)
         {
-            Debug.LogWarning("ArrowSpawner: Please assign Arrow Prefab and Lanes.");
+            Debug.LogWarning("ArrowSpawner: Lanes are missing.");
             return;
+        }
+
+        if (!randomSequence &&
+            (sequence == null || sequence.Length == 0))
+        {
+            Debug.LogWarning("ArrowSpawner: Sequence is empty.");
+            return;
+        }
+
+        foreach (ArrowLane lane in lanes)
+        {
+            if (lane == null ||
+                lane.lane == null ||
+                lane.spawnPoint == null ||
+                lane.arrowPrefab == null)
+            {
+                Debug.LogWarning(
+                    "ArrowSpawner: Please assign all Lane references and Prefabs."
+                );
+                return;
+            }
         }
 
         isSpawning = true;
@@ -101,18 +121,19 @@ public class ArrowSpawner : MonoBehaviour
 
             ArrowLane selectedLane = GetLane(direction);
 
-            if (selectedLane == null ||
-                selectedLane.lane == null ||
-                selectedLane.spawnPoint == null)
+            if (selectedLane == null)
             {
-                Debug.LogWarning("ArrowSpawner: Lane reference missing for " + direction);
+                Debug.LogWarning(
+                    "ArrowSpawner: Lane not found for " + direction
+                );
+
                 continue;
             }
 
-            // 确保同一条 Lane 的箭头不会太靠近
             while (selectedLane.lastArrow != null &&
                    selectedLane.lastArrow.CurrentY >
-                   selectedLane.spawnPoint.anchoredPosition.y - minSpawnSpacing)
+                   selectedLane.spawnPoint.anchoredPosition.y
+                   - minSpawnSpacing)
             {
                 if (!isSpawning)
                     yield break;
@@ -137,23 +158,26 @@ public class ArrowSpawner : MonoBehaviour
     void SpawnArrow(ArrowLane lane)
     {
         FallingArrow newArrow = Instantiate(
-            arrowPrefab,
+            lane.arrowPrefab,
             lane.lane,
             false
         );
 
-        RectTransform arrowRect = newArrow.GetComponent<RectTransform>();
+        RectTransform arrowRect =
+            newArrow.GetComponent<RectTransform>();
 
-        arrowRect.anchoredPosition = lane.spawnPoint.anchoredPosition;
+        arrowRect.anchoredPosition =
+            lane.spawnPoint.anchoredPosition;
+
         arrowRect.localRotation = Quaternion.identity;
-        arrowRect.localScale = Vector3.one;
+        arrowRect.localScale = Vector3.one * 0.2f;
 
-        float bottomY = -lane.lane.rect.height / 2f - bottomPadding;
+        float bottomY =
+            -lane.lane.rect.height / 2f - bottomPadding;
 
         newArrow.Initialize(
             fallSpeed,
             bottomY,
-            lane.arrowSprite,
             gameManager
         );
 
@@ -172,7 +196,7 @@ public class ArrowSpawner : MonoBehaviour
     {
         foreach (ArrowLane lane in lanes)
         {
-            if (lane.direction == direction)
+            if (lane != null && lane.direction == direction)
                 return lane;
         }
 

@@ -1,8 +1,8 @@
-
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class ArenaManager : MonoBehaviour
 {
@@ -34,6 +34,11 @@ public class ArenaManager : MonoBehaviour
 
     [Header("Stage Settings")]
     public float nextStageDelay = 2f;
+
+    [Header("Victory Transition")]
+    public string nextSceneName;
+    public float displayTime = 5f;
+    public AudioClip stageClearMusic;
 
     [Header("Spawn Settings")]
     public float spawnInterval = 0.5f;
@@ -277,7 +282,14 @@ public class ArenaManager : MonoBehaviour
         if (gameWon)
             yield break;
 
-        StartStage(currentStage + 1);
+        if (currentStage >= 3)
+        {
+            WinGame();
+        }
+        else
+        {
+            StartStage(currentStage + 1);
+        }
     }
 
     void WinGame()
@@ -291,9 +303,44 @@ public class ArenaManager : MonoBehaviour
         if (enemyCountText != null)
             enemyCountText.text = "Enemies: 0";
 
+        // 显示胜利 UI
         if (victoryPanel != null)
             victoryPanel.SetActive(true);
 
+        // 播放胜利音乐
+        if (AudioManager.Instance != null && stageClearMusic != null)
+        {
+            AudioManager.Instance.PlayMusic(stageClearMusic);
+        }
+
+        // 玩家庆祝动画
+        PlayerController player =
+            FindFirstObjectByType<PlayerController>();
+
+        if (player != null)
+        {
+            player.StartCelebration();
+        }
+
+        // 开始切换 Scene
+        StartCoroutine(VictoryTransitionRoutine());
+
         Debug.Log("Arena completed!");
+    }
+
+    IEnumerator VictoryTransitionRoutine()
+    {
+        yield return new WaitForSecondsRealtime(displayTime);
+
+        if (!string.IsNullOrEmpty(nextSceneName))
+        {
+            SceneManager.LoadScene(nextSceneName);
+        }
+        else
+        {
+            Debug.LogWarning(
+                "ArenaManager: Next Scene Name is empty!"
+            );
+        }
     }
 }

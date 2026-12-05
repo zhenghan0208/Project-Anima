@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class DeathZone : MonoBehaviour
@@ -6,21 +7,25 @@ public class DeathZone : MonoBehaviour
     public float deathHeight = -5f;
 
     private PlayerHealth playerHealth;
-    private bool hasTriggered;
 
     void Start()
     {
         playerHealth = GetComponent<PlayerHealth>();
+
+        if (playerHealth == null)
+        {
+            Debug.LogError("DeathZone: PlayerHealth not found!");
+        }
     }
 
     void Update()
     {
-        if (hasTriggered)
+        if (playerHealth == null)
             return;
 
+        // Check whether player falls below death height
         if (transform.position.y < deathHeight)
         {
-            hasTriggered = true;
             playerHealth.Kill();
         }
     }

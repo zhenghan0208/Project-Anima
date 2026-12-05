@@ -1,3 +1,5 @@
+
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,19 +8,41 @@ public class InsecticideAbility : MonoBehaviour
     [Header("Insecticide Settings")]
     public KeyCode useKey = KeyCode.F;
     public float attackRange = 8f;
+
     [Range(0f, 180f)]
     public float attackAngle = 90f;
+
     public int damage = 5;
 
     [Header("Facing Direction")]
     public bool facingRight = true;
 
+    [Header("Animation")]
+    public Animator insecticideAnimator;
+    public string useAnimationState = "Insecticide";
+    public AnimationClip insecticideClip;
+
+    [Header("Insecticide Visual")]
+    public SpriteRenderer insecticideSprite;
+
     private bool hasInsecticide;
+    private bool isUsingInsecticide;
+
     private InsecticideManager manager;
+    private Coroutine animationCoroutine;
+
+    void Start()
+    {
+        // Hide Insecticide Sprite at the beginning
+        if (insecticideSprite != null)
+        {
+            insecticideSprite.enabled = false;
+        }
+    }
 
     void Update()
     {
-        if (!hasInsecticide)
+        if (!hasInsecticide || isUsingInsecticide)
             return;
 
         if (Input.GetKeyDown(useKey))
@@ -26,6 +50,10 @@ public class InsecticideAbility : MonoBehaviour
             UseInsecticide();
         }
     }
+
+    // =========================
+    // PICKUP
+    // =========================
 
     public bool TryPickup()
     {
@@ -44,7 +72,10 @@ public class InsecticideAbility : MonoBehaviour
         manager = newManager;
     }
 
-    // Set facing direction from PlayerController
+    // =========================
+    // FACING DIRECTION
+    // =========================
+
     public void SetFacingDirection(bool isFacingRight)
     {
         facingRight = isFacingRight;
@@ -55,13 +86,57 @@ public class InsecticideAbility : MonoBehaviour
         return facingRight ? Vector3.right : Vector3.left;
     }
 
+    // =========================
+    // USE INSECTICIDE
+    // =========================
+
     void UseInsecticide()
     {
-        if (!hasInsecticide)
+        if (!hasInsecticide || isUsingInsecticide)
             return;
 
         hasInsecticide = false;
+        isUsingInsecticide = true;
 
+        // Enable Insecticide Sprite
+        if (insecticideSprite != null)
+        {
+            insecticideSprite.enabled = true;
+        }
+
+        // Play Insecticide Animation
+        if (insecticideAnimator != null)
+        {
+            insecticideAnimator.Play(useAnimationState, 0, 0f);
+        }
+
+        // Perform attack
+        PerformAttack();
+
+        // Start animation duration
+        float duration = insecticideClip != null
+            ? insecticideClip.length
+            : 1f;
+
+        animationCoroutine = StartCoroutine(
+            HideInsecticideAfterAnimation(duration)
+        );
+
+        Debug.Log("Insecticide Used!");
+
+        // Start pickup respawn cooldown
+        if (manager != null)
+        {
+            manager.StartRespawnCooldown();
+        }
+    }
+
+    // =========================
+    // ATTACK
+    // =========================
+
+    void PerformAttack()
+    {
         Vector3 attackDirection = GetAttackDirection();
 
         Collider[] hitColliders =
@@ -84,7 +159,8 @@ public class InsecticideAbility : MonoBehaviour
             // 2D: Only calculate X and Y directions
             directionToEnemy.z = 0f;
 
-            if (directionToEnemy.sqrMagnitude > attackRange * attackRange)
+            if (directionToEnemy.sqrMagnitude >
+                attackRange * attackRange)
                 continue;
 
             directionToEnemy.Normalize();
@@ -101,12 +177,28 @@ public class InsecticideAbility : MonoBehaviour
                 enemy.TakeDamage(damage, transform.position);
             }
         }
-
-        Debug.Log("Insecticide Used!");
-
-        if (manager != null)
-            manager.StartRespawnCooldown();
     }
+
+    // =========================
+    // HIDE SPRITE AFTER ANIMATION
+    // =========================
+
+    IEnumerator HideInsecticideAfterAnimation(float duration)
+    {
+        yield return new WaitForSeconds(duration);
+
+        if (insecticideSprite != null)
+        {
+            insecticideSprite.enabled = false;
+        }
+
+        isUsingInsecticide = false;
+        animationCoroutine = null;
+    }
+
+    // =========================
+    // ATTACK RANGE GIZMOS
+    // =========================
 
     void OnDrawGizmosSelected()
     {
@@ -132,7 +224,6 @@ public class InsecticideAbility : MonoBehaviour
             rightDirection * attackRange
         );
 
-        // Draw the arc
         int segments = 30;
 
         Vector3 previousPoint =
@@ -147,7 +238,8 @@ public class InsecticideAbility : MonoBehaviour
             );
 
             Vector3 direction = Quaternion.Euler(
-                0f, 0f,
+                0f,
+                0f,
                 facingRight ? -angle : 180f + angle
             ) * Vector3.right;
 

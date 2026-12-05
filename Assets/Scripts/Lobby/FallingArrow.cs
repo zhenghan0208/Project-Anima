@@ -1,22 +1,28 @@
 
 using UnityEngine;
-using UnityEngine.UI;
 
 public class FallingArrow : MonoBehaviour
 {
-    public Image arrowImage;
+    [Header("Arrow Animation")]
+    public Animator arrowAnimator;
+    public string pressedParameter = "IsPressed";
+
+    [Header("Release Settings")]
+    public float releaseDestroyDelay = 0.15f;
 
     private RectTransform rectTransform;
-    private float fallSpeed;
-    private float destroyY;
-    private bool isMoving;
-    private bool isHit;
-    private bool isResolved;
-
     private RhythmGameManager gameManager;
 
-    public float CurrentY => rectTransform != null
-        ? rectTransform.anchoredPosition.y : 0f;
+    private float fallSpeed;
+    private float destroyY;
+
+    private bool isMoving;
+    private bool isHit;
+
+    public float CurrentY =>
+        rectTransform != null
+            ? rectTransform.anchoredPosition.y
+            : 0f;
 
     public bool IsHit => isHit;
 
@@ -24,64 +30,79 @@ public class FallingArrow : MonoBehaviour
     {
         rectTransform = GetComponent<RectTransform>();
 
-        if (arrowImage == null)
-            arrowImage = GetComponent<Image>();
+        if (arrowAnimator == null)
+            arrowAnimator = GetComponent<Animator>();
     }
 
     public void Initialize(
         float speed,
         float bottomY,
-        Sprite sprite,
         RhythmGameManager manager)
     {
         fallSpeed = speed;
         destroyY = bottomY;
         gameManager = manager;
 
-        if (arrowImage != null && sprite != null)
-            arrowImage.sprite = sprite;
-
         isMoving = true;
+        isHit = false;
+
+        // 初始播放 Normal Animation
+        SetPressed(false);
     }
 
     void Update()
     {
-        if (!isMoving || rectTransform == null)
+        if (!isMoving)
             return;
 
         rectTransform.anchoredPosition +=
             Vector2.down * fallSpeed * Time.deltaTime;
 
-        if (rectTransform.anchoredPosition.y <= destroyY)
+        if (CurrentY <= destroyY)
         {
-            ResolveMiss();
+            isMoving = false;
+
+            if (!isHit && gameManager != null)
+                gameManager.RegisterMiss();
+
             Destroy(gameObject);
+        }
+    }
+
+    public void SetPressed(bool pressed)
+    {
+        if (arrowAnimator != null)
+        {
+            arrowAnimator.SetBool(
+                pressedParameter,
+                pressed
+            );
         }
     }
 
     public void Hit()
     {
-        if (isHit || isResolved)
+        if (isHit)
             return;
 
         isHit = true;
         isMoving = false;
-        isResolved = true;
+
+        // 切换 Pressed Animation
+        SetPressed(true);
 
         if (gameManager != null)
             gameManager.RegisterHit();
-
-        Destroy(gameObject);
     }
 
-    void ResolveMiss()
+    public void Release()
     {
-        if (isResolved)
+        if (!isHit)
             return;
 
-        isResolved = true;
+        // 恢复 Normal Animation
+        SetPressed(false);
 
-        if (gameManager != null)
-            gameManager.RegisterMiss();
+        Destroy(gameObject, releaseDestroyDelay);
     }
 }
