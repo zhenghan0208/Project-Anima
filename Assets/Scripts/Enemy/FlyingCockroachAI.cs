@@ -36,6 +36,18 @@ public class FlyingCockroachAI : MonoBehaviour
     void Start()
     {
         FindPlayer();
+
+        if (player != null)
+        {
+            float differenceX = player.position.x - transform.position.x;
+
+            // 初始朝向玩家
+            facingRight = differenceX > 0f;
+
+            Vector3 scale = transform.localScale;
+            scale.x = Mathf.Abs(scale.x) * (facingRight ? 1f : -1f);
+            transform.localScale = scale;
+        }
     }
 
     void FixedUpdate()

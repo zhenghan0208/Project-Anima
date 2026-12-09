@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,14 +22,15 @@ public class MainMenuManager : MonoBehaviour
 
     public void Play()
     {
+        PlayerReturnData.ClearPosition();
+
+        LevelUnlockManager.ResetProgress();
+
         SceneManager.LoadScene(lobbySceneName);
     }
 
     public void Continue()
     {
-        // TODO
-        // Load Save Data
-
         SceneManager.LoadScene(lobbySceneName);
     }
 

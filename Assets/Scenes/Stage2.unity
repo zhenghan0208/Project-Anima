@@ -8986,8 +8986,8 @@ PolygonCollider2D:
     - - {x: 9.5, y: -8}
       - {x: 9.5, y: 13.5}
       - {x: -25, y: 13.5}
-      - {x: -25, y: 18.5}
-      - {x: -43.5, y: 18.5}
+      - {x: -25, y: 19.5}
+      - {x: -43.5, y: 19.5}
       - {x: -43.5, y: -8}
   m_UseDelaunayMesh: 1
 --- !u!1 &827741739
@@ -15277,8 +15277,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 8, y: 1, z: 1}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 10, y: 3.5, z: 1}
+  m_Center: {x: 1, y: 1.25, z: 0}
 --- !u!1 &1380481243
 GameObject:
   m_ObjectHideFlags: 0
@@ -19134,7 +19134,7 @@ MonoBehaviour:
   triggeredPlatform: {fileID: 1809042140}
   pressDistance: 0.3
   pressSpeed: 10
-  meltTime: 5
+  meltTime: 6
 --- !u!65 &1712809418
 BoxCollider:
   m_ObjectHideFlags: 0

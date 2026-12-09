@@ -1,30 +1,25 @@
 
+using System;
 using UnityEngine;
 
 public class FallingArrow : MonoBehaviour
 {
     [Header("Arrow Animation")]
     public Animator arrowAnimator;
-    public string pressedParameter = "IsPressed";
-
-    [Header("Release Settings")]
-    public float releaseDestroyDelay = 0.15f;
 
     private RectTransform rectTransform;
-    private RhythmGameManager gameManager;
 
     private float fallSpeed;
     private float destroyY;
 
+    private Action onFinished;
     private bool isMoving;
-    private bool isHit;
+    private bool isFinished;
 
     public float CurrentY =>
         rectTransform != null
             ? rectTransform.anchoredPosition.y
             : 0f;
-
-    public bool IsHit => isHit;
 
     void Awake()
     {
@@ -37,17 +32,14 @@ public class FallingArrow : MonoBehaviour
     public void Initialize(
         float speed,
         float bottomY,
-        RhythmGameManager manager)
+        Action finishedCallback)
     {
         fallSpeed = speed;
         destroyY = bottomY;
-        gameManager = manager;
+        onFinished = finishedCallback;
 
         isMoving = true;
-        isHit = false;
-
-        // 初始播放 Normal Animation
-        SetPressed(false);
+        isFinished = false;
     }
 
     void Update()
@@ -60,49 +52,20 @@ public class FallingArrow : MonoBehaviour
 
         if (CurrentY <= destroyY)
         {
-            isMoving = false;
-
-            if (!isHit && gameManager != null)
-                gameManager.RegisterMiss();
-
-            Destroy(gameObject);
+            FinishArrow();
         }
     }
 
-    public void SetPressed(bool pressed)
+    void FinishArrow()
     {
-        if (arrowAnimator != null)
-        {
-            arrowAnimator.SetBool(
-                pressedParameter,
-                pressed
-            );
-        }
-    }
-
-    public void Hit()
-    {
-        if (isHit)
+        if (isFinished)
             return;
 
-        isHit = true;
+        isFinished = true;
         isMoving = false;
 
-        // 切换 Pressed Animation
-        SetPressed(true);
+        onFinished?.Invoke();
 
-        if (gameManager != null)
-            gameManager.RegisterHit();
-    }
-
-    public void Release()
-    {
-        if (!isHit)
-            return;
-
-        // 恢复 Normal Animation
-        SetPressed(false);
-
-        Destroy(gameObject, releaseDestroyDelay);
+        Destroy(gameObject);
     }
 }
