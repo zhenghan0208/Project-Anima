@@ -1,18 +1,28 @@
 
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
-using TMPro;
 using UnityEngine.UI;
+using TMPro;
+using Unity.Cinemachine;
 
 public class ArrowMemoryManager : MonoBehaviour
 {
-    [Header("Arrow Spawner")]
+    [Header("Arrow Spawners")]
     public ArrowSpawner arrowSpawner;
+    public ArrowSpawner tvArrowSpawner;
 
-    [Header("UI")]
+    [Header("Screen UI")]
     public GameObject gamePanel;
     public GameObject correctPanel;
     public GameObject wrongPanel;
     public TMP_Text inputText;
+
+    [Header("TV World Space UI")]
+    public GameObject tvGamePanel;
+    public GameObject tvCorrectPanel;
+    public GameObject tvWrongPanel;
+    public TMP_Text tvInputText;
 
     [Header("Result Buttons")]
     public Button restartButton;
@@ -27,8 +37,22 @@ public class ArrowMemoryManager : MonoBehaviour
     public Animator playerAnimator;
     public string speedParameter = "Speed";
 
+    [Header("Dance Positions")]
+    public Transform danceCenter;
+    public Transform danceLeft;
+    public Transform danceRight;
+    public Transform danceFront;
+    public Transform danceBack;
+
+    [Header("Dance Movement")]
+    public float danceMoveDuration = 0.25f;
+    public float danceReturnDuration = 0.25f;
+
     [Header("Camera Control")]
     public Behaviour cameraInputController;
+    public CinemachineCamera normalCamera;
+    public CinemachineCamera danceCamera;
+    public int danceCameraPriority = 100;
 
     private ArrowSpawner.ArrowDirection[] correctSequence;
     private ArrowSpawner.ArrowDirection[] playerSequence;
@@ -38,22 +62,42 @@ public class ArrowMemoryManager : MonoBehaviour
     private bool isPlaying;
     private bool isAcceptingInput;
 
+    private bool screenSequenceCompleted;
+    private bool tvSequenceCompleted;
+
     private bool movementWasEnabled;
     private bool animatorDriverWasEnabled;
     private bool cameraInputWasEnabled;
+
+    private int normalCameraOldPriority;
+    private int danceCameraOldPriority;
+
+    private Vector3 originalPlayerPosition;
+    private Quaternion originalPlayerRotation;
+
+    private float originalAnimatorSpeed;
+
+    private CharacterController characterController;
+    private bool characterControllerWasEnabled;
+
+    private Transform playerTransform;
+
+    private readonly Queue<Transform> danceQueue =
+        new Queue<Transform>();
+
+    private Coroutine danceCoroutine;
 
     public bool IsPlaying => isPlaying;
 
     void Start()
     {
-        if (gamePanel != null)
-            gamePanel.SetActive(false);
+        SetPanel(gamePanel, false);
+        SetPanel(correctPanel, false);
+        SetPanel(wrongPanel, false);
 
-        if (correctPanel != null)
-            correctPanel.SetActive(false);
-
-        if (wrongPanel != null)
-            wrongPanel.SetActive(false);
+        SetPanel(tvGamePanel, false);
+        SetPanel(tvCorrectPanel, false);
+        SetPanel(tvWrongPanel, false);
 
         if (restartButton != null)
             restartButton.onClick.AddListener(RestartPuzzle);
@@ -79,38 +123,177 @@ public class ArrowMemoryManager : MonoBehaviour
         HandlePlayerInput();
     }
 
+    void SetPanel(GameObject panel, bool state)
+    {
+        if (panel != null)
+            panel.SetActive(state);
+    }
+
+    void SetInputText(string message)
+    {
+        if (inputText != null)
+            inputText.text = message;
+
+        if (tvInputText != null)
+            tvInputText.text = message;
+    }
+
+    // =========================================
+    // START PUZZLE
+    // =========================================
+
     public bool StartPuzzle()
     {
         if (isPlaying)
             return false;
 
-        if (arrowSpawner == null)
+        if (arrowSpawner == null ||
+            tvArrowSpawner == null ||
+            arrowSpawner == tvArrowSpawner)
         {
-            Debug.LogError("ArrowMemoryManager: ArrowSpawner is missing!");
+            Debug.LogError("Arrow Spawners are not assigned correctly!");
             return false;
         }
 
+        if (playerMovementController == null ||
+            danceCenter == null ||
+            danceLeft == null ||
+            danceRight == null ||
+            danceFront == null ||
+            danceBack == null ||
+            danceCamera == null)
+        {
+            Debug.LogError("Dance Movement references are missing!");
+            return false;
+        }
+
+        playerTransform = playerMovementController.transform;
+
         isPlaying = true;
 
+        SaveOriginalPlayerState();
+
         LockPlayerAndCamera();
-        BeginRound();
+
+        MovePlayerToDanceCenter();
+
+        SwitchToDanceCamera();
+
+        if (!BeginRound())
+        {
+            arrowSpawner.StopSequence();
+            tvArrowSpawner.StopSequence();
+
+            isPlaying = false;
+
+            RestorePlayerAndCamera();
+
+            return false;
+        }
+
+        Debug.Log("Dance Puzzle Started!");
 
         return true;
     }
 
-    void BeginRound()
+    void SaveOriginalPlayerState()
+    {
+        originalPlayerPosition = playerTransform.position;
+        originalPlayerRotation = playerTransform.rotation;
+
+        if (playerAnimator != null)
+            originalAnimatorSpeed =
+                playerAnimator.GetFloat(speedParameter);
+
+        characterController =
+            playerTransform.GetComponent<CharacterController>();
+
+        if (characterController != null)
+            characterControllerWasEnabled =
+                characterController.enabled;
+    }
+
+    void LockPlayerAndCamera()
+    {
+        if (playerMovementController != null)
+        {
+            movementWasEnabled =
+                playerMovementController.enabled;
+
+            playerMovementController.enabled = false;
+        }
+
+        if (playerAnimatorDriver != null)
+        {
+            animatorDriverWasEnabled =
+                playerAnimatorDriver.enabled;
+
+            playerAnimatorDriver.enabled = false;
+        }
+
+        if (characterController != null)
+            characterController.enabled = false;
+
+        if (cameraInputController != null)
+        {
+            cameraInputWasEnabled =
+                cameraInputController.enabled;
+
+            cameraInputController.enabled = false;
+        }
+    }
+
+    void MovePlayerToDanceCenter()
+    {
+        playerTransform.position = danceCenter.position;
+        playerTransform.rotation = danceCenter.rotation;
+
+        SetAnimationSpeed(0f);
+    }
+
+    // =========================================
+    // CAMERA
+    // =========================================
+
+    void SwitchToDanceCamera()
+    {
+        if (normalCamera != null)
+            normalCameraOldPriority = normalCamera.Priority;
+
+        danceCameraOldPriority = danceCamera.Priority;
+
+        danceCamera.Priority = danceCameraPriority;
+    }
+
+    void RestoreCamera()
+    {
+        if (danceCamera != null)
+            danceCamera.Priority = danceCameraOldPriority;
+
+        if (normalCamera != null)
+            normalCamera.Priority = normalCameraOldPriority;
+    }
+
+    // =========================================
+    // ARROW PUZZLE
+    // =========================================
+
+    bool BeginRound()
     {
         isAcceptingInput = false;
         inputCount = 0;
 
-        if (correctPanel != null)
-            correctPanel.SetActive(false);
+        screenSequenceCompleted = false;
+        tvSequenceCompleted = false;
 
-        if (wrongPanel != null)
-            wrongPanel.SetActive(false);
+        SetPanel(correctPanel, false);
+        SetPanel(wrongPanel, false);
 
-        if (gamePanel != null)
-            gamePanel.SetActive(true);
+        SetPanel(tvCorrectPanel, false);
+        SetPanel(tvWrongPanel, false);
+
+        SetPanel(gamePanel, true);
+        SetPanel(tvGamePanel, true);
 
         correctSequence =
             new ArrowSpawner.ArrowDirection[arrowCount];
@@ -120,13 +303,28 @@ public class ArrowMemoryManager : MonoBehaviour
 
         GenerateSequence();
 
-        if (inputText != null)
-            inputText.text = "Remember the Arrow Sequence!";
+        SetInputText("Remember the Arrow Sequence!");
 
-        arrowSpawner.StartSequence(
+        bool screenStarted = arrowSpawner.StartSequence(
             correctSequence,
-            OnSequenceCompleted
+            OnScreenSequenceCompleted
         );
+
+        if (!screenStarted)
+            return false;
+
+        bool tvStarted = tvArrowSpawner.StartSequence(
+            correctSequence,
+            OnTVSequenceCompleted
+        );
+
+        if (!tvStarted)
+        {
+            arrowSpawner.StopSequence();
+            return false;
+        }
+
+        return true;
     }
 
     void GenerateSequence()
@@ -143,29 +341,58 @@ public class ArrowMemoryManager : MonoBehaviour
             Debug.Log(direction);
     }
 
-    void OnSequenceCompleted()
+    void OnScreenSequenceCompleted()
     {
+        screenSequenceCompleted = true;
+        TryEnablePlayerInput();
+    }
+
+    void OnTVSequenceCompleted()
+    {
+        tvSequenceCompleted = true;
+        TryEnablePlayerInput();
+    }
+
+    void TryEnablePlayerInput()
+    {
+        if (!screenSequenceCompleted ||
+            !tvSequenceCompleted)
+            return;
+
         isAcceptingInput = true;
         inputCount = 0;
 
         UpdateInputDisplay();
 
-        Debug.Log("Enter the correct arrow sequence!");
+        Debug.Log("Enter your answer!");
     }
+
+    // =========================================
+    // PLAYER INPUT
+    // =========================================
 
     void HandlePlayerInput()
     {
         if (Input.GetKeyDown(KeyCode.W))
+        {
             RecordInput(ArrowSpawner.ArrowDirection.Up);
-
+            QueueDanceStep(danceFront);
+        }
         else if (Input.GetKeyDown(KeyCode.D))
+        {
             RecordInput(ArrowSpawner.ArrowDirection.Right);
-
+            QueueDanceStep(danceRight);
+        }
         else if (Input.GetKeyDown(KeyCode.S))
+        {
             RecordInput(ArrowSpawner.ArrowDirection.Down);
-
+            QueueDanceStep(danceBack);
+        }
         else if (Input.GetKeyDown(KeyCode.A))
+        {
             RecordInput(ArrowSpawner.ArrowDirection.Left);
+            QueueDanceStep(danceLeft);
+        }
     }
 
     void RecordInput(ArrowSpawner.ArrowDirection direction)
@@ -174,6 +401,7 @@ public class ArrowMemoryManager : MonoBehaviour
             return;
 
         playerSequence[inputCount] = direction;
+
         inputCount++;
 
         UpdateInputDisplay();
@@ -184,9 +412,6 @@ public class ArrowMemoryManager : MonoBehaviour
 
     void UpdateInputDisplay()
     {
-        if (inputText == null)
-            return;
-
         string display = "Your Answer: ";
 
         for (int i = 0; i < inputCount; i++)
@@ -197,10 +422,11 @@ public class ArrowMemoryManager : MonoBehaviour
         display += "\n";
         display += inputCount + " / " + arrowCount;
 
-        inputText.text = display;
+        SetInputText(display);
     }
 
-    string GetArrowSymbol(ArrowSpawner.ArrowDirection direction)
+    string GetArrowSymbol(
+        ArrowSpawner.ArrowDirection direction)
     {
         switch (direction)
         {
@@ -220,6 +446,128 @@ public class ArrowMemoryManager : MonoBehaviour
         return "";
     }
 
+    // =========================================
+    // DANCE MOVEMENT
+    // =========================================
+
+    void QueueDanceStep(Transform target)
+    {
+        if (target == null)
+            return;
+
+        danceQueue.Enqueue(target);
+
+        if (danceCoroutine == null)
+            danceCoroutine = StartCoroutine(DanceRoutine());
+    }
+
+    IEnumerator DanceRoutine()
+    {
+        while (danceQueue.Count > 0)
+        {
+            Transform target = danceQueue.Dequeue();
+
+            SetAnimationSpeed(1f);
+
+            yield return MovePlayerSmoothly(
+                target.position,
+                danceCenter.rotation,
+                danceMoveDuration
+            );
+
+            SetAnimationSpeed(1f);
+
+            yield return MovePlayerSmoothly(
+                danceCenter.position,
+                danceCenter.rotation,
+                danceReturnDuration
+            );
+
+            SetAnimationSpeed(0f);
+        }
+
+        danceCoroutine = null;
+    }
+
+    IEnumerator MovePlayerSmoothly(
+        Vector3 targetPosition,
+        Quaternion targetRotation,
+        float duration)
+    {
+        Vector3 startPosition = playerTransform.position;
+        Quaternion startRotation = playerTransform.rotation;
+
+        float elapsed = 0f;
+
+        if (duration <= 0f)
+        {
+            playerTransform.SetPositionAndRotation(
+                targetPosition,
+                targetRotation
+            );
+
+            yield break;
+        }
+
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+
+            float progress = Mathf.Clamp01(elapsed / duration);
+
+            float smoothProgress =
+                Mathf.SmoothStep(0f, 1f, progress);
+
+            playerTransform.position = Vector3.Lerp(
+                startPosition,
+                targetPosition,
+                smoothProgress
+            );
+
+            playerTransform.rotation = Quaternion.Slerp(
+                startRotation,
+                targetRotation,
+                smoothProgress
+            );
+
+            yield return null;
+        }
+
+        playerTransform.SetPositionAndRotation(
+            targetPosition,
+            targetRotation
+        );
+    }
+
+    void SetAnimationSpeed(float speed)
+    {
+        if (playerAnimator != null)
+            playerAnimator.SetFloat(speedParameter, speed);
+    }
+
+    void StopDanceMovement()
+    {
+        if (danceCoroutine != null)
+        {
+            StopCoroutine(danceCoroutine);
+            danceCoroutine = null;
+        }
+
+        danceQueue.Clear();
+
+        if (playerTransform != null && danceCenter != null)
+        {
+            playerTransform.position = danceCenter.position;
+            playerTransform.rotation = danceCenter.rotation;
+        }
+
+        SetAnimationSpeed(0f);
+    }
+
+    // =========================================
+    // ANSWER CHECK
+    // =========================================
+
     void CheckAnswer()
     {
         isAcceptingInput = false;
@@ -237,51 +585,62 @@ public class ArrowMemoryManager : MonoBehaviour
 
         if (isCorrect)
         {
-            if (correctPanel != null)
-                correctPanel.SetActive(true);
+            SetPanel(correctPanel, true);
+            SetPanel(tvCorrectPanel, true);
 
             Debug.Log("Correct Answer!");
         }
         else
         {
-            if (wrongPanel != null)
-                wrongPanel.SetActive(true);
+            SetPanel(wrongPanel, true);
+            SetPanel(tvWrongPanel, true);
 
             Debug.Log("Wrong Answer!");
         }
     }
 
-    // WRONG PANEL: Restart Button
+    // =========================================
+    // RESTART
+    // =========================================
+
     public void RestartPuzzle()
     {
         if (!isPlaying)
             return;
 
         arrowSpawner.StopSequence();
+        tvArrowSpawner.StopSequence();
+
+        StopDanceMovement();
 
         BeginRound();
 
         Debug.Log("Puzzle Restarted!");
     }
 
-    // CORRECT PANEL: Close Button
+    // =========================================
+    // CLOSE
+    // =========================================
+
     public void ClosePuzzle()
     {
         if (!isPlaying)
             return;
 
         arrowSpawner.StopSequence();
+        tvArrowSpawner.StopSequence();
 
-        if (gamePanel != null)
-            gamePanel.SetActive(false);
+        StopDanceMovement();
 
-        if (correctPanel != null)
-            correctPanel.SetActive(false);
+        SetPanel(gamePanel, false);
+        SetPanel(correctPanel, false);
+        SetPanel(wrongPanel, false);
 
-        if (wrongPanel != null)
-            wrongPanel.SetActive(false);
+        SetPanel(tvGamePanel, false);
+        SetPanel(tvCorrectPanel, false);
+        SetPanel(tvWrongPanel, false);
 
-        UnlockPlayerAndCamera();
+        RestorePlayerAndCamera();
 
         isPlaying = false;
         isAcceptingInput = false;
@@ -289,39 +648,27 @@ public class ArrowMemoryManager : MonoBehaviour
         Debug.Log("Puzzle Closed!");
     }
 
-    void LockPlayerAndCamera()
+    // =========================================
+    // RESTORE PLAYER AND CAMERA
+    // =========================================
+
+    void RestorePlayerAndCamera()
     {
-        if (playerMovementController != null)
+        if (playerTransform != null)
         {
-            movementWasEnabled = playerMovementController.enabled;
-            playerMovementController.enabled = false;
+            playerTransform.SetPositionAndRotation(
+                originalPlayerPosition,
+                originalPlayerRotation
+            );
         }
 
-        // 暂停 Animator Driver，避免它把 Speed 改回 0
-        if (playerAnimatorDriver != null)
+        if (characterController != null)
         {
-            animatorDriverWasEnabled = playerAnimatorDriver.enabled;
-            playerAnimatorDriver.enabled = false;
+            characterController.enabled =
+                characterControllerWasEnabled;
         }
 
-        // Animator 本身保持开启，持续播放 Walk Animation
-        if (playerAnimator != null)
-            playerAnimator.SetFloat(speedParameter, 1f);
-
-        if (cameraInputController != null)
-        {
-            cameraInputWasEnabled = cameraInputController.enabled;
-            cameraInputController.enabled = false;
-        }
-    }
-
-    void UnlockPlayerAndCamera()
-    {
-        ThirdPersonPlayerController player =
-            playerMovementController as ThirdPersonPlayerController;
-
-        if (playerAnimator != null)
-            playerAnimator.SetFloat(speedParameter, 0f);
+        SetAnimationSpeed(originalAnimatorSpeed);
 
         if (playerMovementController != null)
             playerMovementController.enabled = movementWasEnabled;
@@ -331,5 +678,7 @@ public class ArrowMemoryManager : MonoBehaviour
 
         if (cameraInputController != null)
             cameraInputController.enabled = cameraInputWasEnabled;
+
+        RestoreCamera();
     }
 }

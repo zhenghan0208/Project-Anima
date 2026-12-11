@@ -57,8 +57,12 @@
     <Compile Include="Assets\Scripts\Obstacles\PressurePlateCameraFocus.cs" />
     <Compile Include="Assets\Scripts\Enemy\EnemyHealth.cs" />
     <Compile Include="Assets\Scripts\Obstacles\LShapeObstacle.cs" />
+    <Compile Include="Assets\Scripts\Lobby\CarryableObject.cs" />
+    <Compile Include="Assets\Scripts\Lobby\LobbyBGMManager.cs" />
     <Compile Include="Assets\Scripts\AudioManager\ButtonSFX.cs" />
+    <Compile Include="Assets\Scripts\Lobby\PuzzleTile.cs" />
     <Compile Include="Assets\Scripts\Background\CloudLoop.cs" />
+    <Compile Include="Assets\Scripts\Lobby\CarryInteractionZone.cs" />
     <Compile Include="Assets\Scripts\AudioManager\SceneMusic.cs" />
     <Compile Include="Assets\Scripts\Ability\AbilityPickup.cs" />
     <Compile Include="Assets\Scripts\Enemy\CockroachChase.cs" />
@@ -79,6 +83,7 @@
     <Compile Include="Assets\Scripts\Background\ParallaxLayer.cs" />
     <Compile Include="Assets\Scripts\Enemy\FlyingCockroachAI.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerInput.cs" />
+    <Compile Include="Assets\Scripts\Lobby\PlayerExitSave.cs" />
     <Compile Include="Assets\Scripts\Obstacles\FallingHazardSpawner.cs" />
     <Compile Include="Assets\Scripts\Player\GroundCheck.cs" />
     <Compile Include="Assets\Scripts\Ability\StageClearUI.cs" />
@@ -87,6 +92,7 @@
     <Compile Include="Assets\Scripts\Enemy\ArenaManager.cs" />
     <Compile Include="Assets\Scripts\Obstacles\InsecticideManager.cs" />
     <Compile Include="Assets\Scripts\Obstacles\BreakableBlock.cs" />
+    <Compile Include="Assets\Scripts\Lobby\PuzzleSlot.cs" />
     <Compile Include="Assets\Scripts\Enemy\EnemyMovement.cs" />
     <Compile Include="Assets\Scripts\Lobby\IInteractable.cs" />
     <Compile Include="Assets\Scripts\Player\InsecticideAbility.cs" />
@@ -100,16 +106,19 @@
     <Compile Include="Assets\Scripts\Lobby\CameraRoomSwitch.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAttack.cs" />
     <Compile Include="Assets\Scripts\Obstacles\WindmillObstacle.cs" />
+    <Compile Include="Assets\Scripts\Lobby\PuzzleGameManager.cs" />
     <Compile Include="Assets\Scripts\Obstacles\TriggeredPlatform.cs" />
     <Compile Include="Assets\Scripts\PauseMenu\PauseMenu.cs" />
     <Compile Include="Assets\Scripts\Obstacles\MovingObstacle.cs" />
     <Compile Include="Assets\Scripts\Lobby\TopDownAnimator.cs" />
     <Compile Include="Assets\Scripts\Enemy\EnemyAttack.cs" />
     <Compile Include="Assets\Scripts\Enemy\BigCockroachSplit.cs" />
+    <Compile Include="Assets\Scripts\Lobby\PuzzleInteraction.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerHealth.cs" />
     <Compile Include="Assets\Scripts\Lobby\ArrowSpawner.cs" />
     <Compile Include="Assets\Scripts\Lobby\InteractUI.cs" />
     <Compile Include="Assets\Scripts\Obstacles\PhasePlatform.cs" />
+    <Compile Include="Assets\Scripts\Lobby\LobbyBGMZone.cs" />
     <Compile Include="Assets\Scripts\Obstacles\WaterHazardManager.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAnimator.cs" />
     <Compile Include="Assets\Scripts\Obstacles\WaterHazardOutlet.cs" />
@@ -120,6 +129,7 @@
     <Compile Include="Assets\Scripts\Player\PlayerAbility.cs" />
     <Compile Include="Assets\Scripts\Obstacles\InsecticidePickup.cs" />
     <Compile Include="Assets\Scripts\Obstacles\IceBlock.cs" />
+    <Compile Include="Assets\Scripts\Lobby\PlayerCarrySystem.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="Assets\TextMesh Pro\Shaders\TMPro.cginc" />

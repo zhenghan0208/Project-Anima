@@ -6,7 +6,7 @@ using UnityEngine;
 public class InsecticideAbility : MonoBehaviour
 {
     [Header("Insecticide Settings")]
-    public KeyCode useKey = KeyCode.F;
+    public KeyCode useKey = KeyCode.E;
     public float attackRange = 8f;
 
     [Range(0f, 180f)]

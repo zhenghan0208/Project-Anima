@@ -15,11 +15,10 @@ public class MainMenuManager : MonoBehaviour
         Time.timeScale = 1f;
 
         if (settingsPanel != null)
-        {
             settingsPanel.SetActive(false);
-        }
     }
 
+    // New Game
     public void Play()
     {
         PlayerReturnData.ClearPosition();
@@ -29,33 +28,58 @@ public class MainMenuManager : MonoBehaviour
         SceneManager.LoadScene(lobbySceneName);
     }
 
+    // Continue Previous Game
     public void Continue()
     {
-        SceneManager.LoadScene(lobbySceneName);
+        string savedScene = PlayerReturnData.GetReturnScene();
+
+        if (PlayerReturnData.HasReturnPosition() &&
+            !string.IsNullOrEmpty(savedScene))
+        {
+            SceneManager.LoadScene(savedScene);
+        }
+        else
+        {
+            SceneManager.LoadScene(lobbySceneName);
+        }
     }
 
     public void OpenSettings()
     {
         if (settingsPanel != null)
-        {
             settingsPanel.SetActive(true);
-        }
     }
 
     public void CloseSettings()
     {
         if (settingsPanel != null)
-        {
             settingsPanel.SetActive(false);
-        }
     }
 
+    // Quit Game
     public void Quit()
     {
+        SaveCurrentPlayerPosition();
+
 #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
 #else
         Application.Quit();
 #endif
+    }
+
+    void SaveCurrentPlayerPosition()
+    {
+        PlayerPositionRestorer player =
+            FindFirstObjectByType<PlayerPositionRestorer>();
+
+        if (player != null)
+        {
+            PlayerReturnData.SavePosition(player.transform);
+        }
+        else
+        {
+            Debug.LogWarning("PlayerPositionRestorer not found!");
+        }
     }
 }

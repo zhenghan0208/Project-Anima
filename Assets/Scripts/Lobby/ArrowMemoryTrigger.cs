@@ -41,7 +41,7 @@ public class ArrowMemoryTrigger : MonoBehaviour
             !puzzleManager.IsPlaying &&
             interactUI != null)
         {
-            interactUI.Show("Press E to Play");
+            interactUI.Show("Press E to Play Dance Machine");
         }
     }
 

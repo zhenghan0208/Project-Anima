@@ -40,4 +40,9 @@ public class PlayerInteract : MonoBehaviour
             interactUI.Hide();
         }
     }
+
+    public IInteractable GetCurrentInteractable()
+    {
+        return currentInteractable;
+    }
 }

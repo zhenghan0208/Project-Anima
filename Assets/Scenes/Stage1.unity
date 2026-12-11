@@ -834,6 +834,8 @@ MonoBehaviour:
   nextSceneName: Lobby
   displayTime: 5
   stageClearMusic: {fileID: 8300000, guid: 83f86dc574454f54db17c7b042d69e6c, type: 3}
+  enableSkipCode: 1
+  skipSequence: 730000006b0000006900000070000000
 --- !u!1 &115306051
 GameObject:
   m_ObjectHideFlags: 0
@@ -6161,7 +6163,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2b0e5d9114c8e984c937eaa03972fd89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneMusic
-  music: {fileID: 8300000, guid: d83c8a06ef645484c9f4ec43542fc3b3, type: 3}
+  music: {fileID: 8300000, guid: 9e98cd304b5e39b4297e9177f45009ba, type: 3}
 --- !u!4 &784714311
 Transform:
   m_ObjectHideFlags: 0

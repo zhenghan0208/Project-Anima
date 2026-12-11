@@ -1,6 +1,7 @@
 
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class ArrowSpawner : MonoBehaviour
@@ -37,7 +38,7 @@ public class ArrowSpawner : MonoBehaviour
 
     [Header("Arrow Settings")]
     public float bottomPadding = 50f;
-    public float arrowScale = 0.2f;
+    public float arrowScale = 0.3f;
 
     private bool isSpawning;
     private bool spawningComplete;
@@ -48,22 +49,26 @@ public class ArrowSpawner : MonoBehaviour
 
     private Action onSequenceCompleted;
 
-    // 记录当前回合生成的所有箭头
-    private readonly System.Collections.Generic.List<FallingArrow>
-        activeArrows =
-        new System.Collections.Generic.List<FallingArrow>();
+    private readonly List<FallingArrow> activeArrows =
+        new List<FallingArrow>();
 
-    public void StartSequence(
+    public bool StartSequence(
         ArrowDirection[] sequence,
         Action completedCallback)
     {
         if (isSpawning)
-            return;
+            return false;
 
         if (sequence == null || sequence.Length == 0)
         {
             Debug.LogWarning("ArrowSpawner: Sequence is empty.");
-            return;
+            return false;
+        }
+
+        if (lanes == null || lanes.Length == 0)
+        {
+            Debug.LogError("ArrowSpawner: No lanes assigned.");
+            return false;
         }
 
         foreach (ArrowLane lane in lanes)
@@ -76,7 +81,8 @@ public class ArrowSpawner : MonoBehaviour
                 Debug.LogWarning(
                     "ArrowSpawner: Please assign all Lane references and Prefabs."
                 );
-                return;
+
+                return false;
             }
 
             lane.lastArrow = null;
@@ -91,6 +97,8 @@ public class ArrowSpawner : MonoBehaviour
         spawnCoroutine = StartCoroutine(
             SpawnRoutine(sequence)
         );
+
+        return true;
     }
 
     IEnumerator SpawnRoutine(ArrowDirection[] sequence)
@@ -159,7 +167,6 @@ public class ArrowSpawner : MonoBehaviour
             -lane.lane.rect.height / 2f - bottomPadding;
 
         activeArrowCount++;
-
         activeArrows.Add(newArrow);
 
         newArrow.Initialize(
@@ -206,41 +213,32 @@ public class ArrowSpawner : MonoBehaviour
         return null;
     }
 
-    // 停止生成并清除所有场上的箭头
     public void StopSequence()
     {
-        // 1. 停止生成 Coroutine
         if (spawnCoroutine != null)
         {
             StopCoroutine(spawnCoroutine);
             spawnCoroutine = null;
         }
 
-        // 2. 销毁所有已生成的箭头
         foreach (FallingArrow arrow in activeArrows)
         {
             if (arrow != null)
-            {
                 Destroy(arrow.gameObject);
-            }
         }
 
-        // 3. 清空箭头列表
         activeArrows.Clear();
 
-        // 4. 重置所有 Lane
         foreach (ArrowLane lane in lanes)
         {
             if (lane != null)
                 lane.lastArrow = null;
         }
 
-        // 5. 重置状态
         isSpawning = false;
         spawningComplete = false;
         activeArrowCount = 0;
 
-        // 6. 清除旧 Callback
         onSequenceCompleted = null;
 
         Debug.Log("ArrowSpawner: Sequence stopped and arrows cleared.");

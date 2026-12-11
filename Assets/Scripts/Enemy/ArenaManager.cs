@@ -38,11 +38,16 @@ public class ArenaManager : MonoBehaviour
     [Header("Victory Transition")]
     public string nextSceneName;
     public float displayTime = 5f;
-    public AudioClip stageClearMusic;
 
     [Header("Spawn Settings")]
     public float spawnInterval = 0.5f;
     public float spawnRandomOffsetX = 1.2f;
+
+    [Header("Phase BGM")]
+    public AudioClip stage1BGM;
+    public AudioClip stage2BGM;
+    public AudioClip stage3BGM;
+    public AudioClip victoryBGM;
 
     private readonly HashSet<GameObject> activeEnemies =
         new HashSet<GameObject>();
@@ -65,6 +70,7 @@ public class ArenaManager : MonoBehaviour
     void StartStage(int stage)
     {
         currentStage = stage;
+        PlayStageBGM(currentStage);
         stageStarted = true;
         changingStage = false;
 
@@ -308,9 +314,9 @@ public class ArenaManager : MonoBehaviour
             victoryPanel.SetActive(true);
 
         // 播放胜利音乐
-        if (AudioManager.Instance != null && stageClearMusic != null)
+        if (AudioManager.Instance != null && victoryBGM != null)
         {
-            AudioManager.Instance.PlayMusic(stageClearMusic);
+            AudioManager.Instance.PlayMusic(victoryBGM);
         }
 
         // 玩家庆祝动画
@@ -341,6 +347,34 @@ public class ArenaManager : MonoBehaviour
             Debug.LogWarning(
                 "ArenaManager: Next Scene Name is empty!"
             );
+        }
+    }
+
+    void PlayStageBGM(int stage)
+    {
+        if (AudioManager.Instance == null)
+            return;
+
+        AudioClip clip = null;
+
+        switch (stage)
+        {
+            case 1:
+                clip = stage1BGM;
+                break;
+
+            case 2:
+                clip = stage2BGM;
+                break;
+
+            case 3:
+                clip = stage3BGM;
+                break;
+        }
+
+        if (clip != null)
+        {
+            AudioManager.Instance.PlayMusic(clip);
         }
     }
 }

@@ -7,4 +7,9 @@ public class PlayerPositionRestorer : MonoBehaviour
     {
         PlayerReturnData.RestorePosition(transform);
     }
+
+    void OnApplicationQuit()
+    {
+        PlayerReturnData.SavePosition(transform);
+    }
 }

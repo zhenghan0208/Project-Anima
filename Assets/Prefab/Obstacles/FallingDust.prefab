@@ -177,5 +177,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f085614aec621594da8a509e58f1a24c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FallingHazard
-  fallSpeed: 2
+  fallSpeed: 4
   destroyHeight: -5

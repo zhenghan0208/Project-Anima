@@ -36,6 +36,9 @@ public class ThirdPersonPlayerController : MonoBehaviour
 
     void Update()
     {
+        if (!controller.enabled)
+            return;
+
         ApplyGravity();
         HandleJump();
         HandleMovement();
