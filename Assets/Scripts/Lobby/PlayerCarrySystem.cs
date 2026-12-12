@@ -38,7 +38,6 @@ public class PlayerCarrySystem : MonoBehaviour
 
         Debug.Log("CarryPoint Found!");
 
-        // 执行拿起
         item.PickUp(this, carryPoint);
 
         carriedObject = item;
@@ -48,6 +47,7 @@ public class PlayerCarrySystem : MonoBehaviour
         if (interact != null)
         {
             interact.SetInteractable(item);
+            interact.SetCarryingUI();
         }
 
         Debug.Log("PlayerCarrySystem: Pickup Completed!");

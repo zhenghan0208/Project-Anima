@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -6,9 +7,16 @@ public class IceBlock : MonoBehaviour
     [Header("Rigidbody")]
     public Rigidbody rb;
 
+    [Header("Hit Me Animation")]
+    public GameObject hitMeSprite;
+
     [Header("Respawn")]
     public GameObject iceBlockPrefab;
     public Transform respawnPoint;
+
+    [Header("Fall Destroy")]
+    public bool enableFallDestroy = true;
+    public float destroyHeight = -10f;
 
     private bool isReleased;
     private bool isMelting;
@@ -22,6 +30,24 @@ public class IceBlock : MonoBehaviour
 
         rb.isKinematic = true;
         rb.useGravity = false;
+
+        // 初始显示 Hit Me Sprite
+        if (hitMeSprite != null)
+        {
+            hitMeSprite.SetActive(true);
+        }
+    }
+
+    void Update()
+    {
+        // 检查是否掉落到指定高度
+        if (enableFallDestroy &&
+            isReleased &&
+            !isMelting &&
+            transform.position.y <= destroyHeight)
+        {
+            RespawnIceBlock();
+        }
     }
 
     public void TakeDamage()
@@ -30,6 +56,12 @@ public class IceBlock : MonoBehaviour
             return;
 
         isReleased = true;
+
+        // 关闭 Hit Me Sprite Animation
+        if (hitMeSprite != null)
+        {
+            hitMeSprite.SetActive(false);
+        }
 
         rb.isKinematic = false;
         rb.useGravity = true;
@@ -40,9 +72,17 @@ public class IceBlock : MonoBehaviour
         if (isMelting)
             return;
 
+        RespawnIceBlock();
+    }
+
+    void RespawnIceBlock()
+    {
+        if (isMelting)
+            return;
+
         isMelting = true;
 
-        // Tell any pressure plate that is holding this ice block
+        // 通知 Pressure Plate 移除当前 Ice Block
         PressurePlate[] pressurePlates =
             FindObjectsByType<PressurePlate>(
                 FindObjectsInactive.Include,
@@ -54,7 +94,7 @@ public class IceBlock : MonoBehaviour
             plate.RemoveIceBlock(this);
         }
 
-        // Respawn a new ice block at the original position
+        // 生成新的 Ice Block
         if (iceBlockPrefab != null &&
             respawnPoint != null)
         {
@@ -64,8 +104,14 @@ public class IceBlock : MonoBehaviour
                 respawnPoint.rotation
             );
         }
+        else
+        {
+            Debug.LogWarning(
+                "IceBlock: Prefab or Respawn Point is missing!"
+            );
+        }
 
-        // Remove current ice block
+        // 删除旧 Ice Block
         Destroy(gameObject);
     }
 }

@@ -831,6 +831,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StageClearUI
   panel: {fileID: 1361397675}
+  levelNumber: 1
   nextSceneName: Lobby
   displayTime: 5
   stageClearMusic: {fileID: 8300000, guid: 83f86dc574454f54db17c7b042d69e6c, type: 3}
@@ -2855,7 +2856,7 @@ CapsuleCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 2
-  m_Radius: 1
+  m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
@@ -5831,6 +5832,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: phaseTime
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: solidTime
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
       value: PhasePlatform (1)
@@ -6238,6 +6247,14 @@ PrefabInstance:
     - target: {fileID: 1025649911744200828, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: phaseTime
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: solidTime
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
@@ -9063,6 +9080,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: phaseTime
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: solidTime
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
       value: PhasePlatform (5)
@@ -9891,6 +9916,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: phaseTime
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: solidTime
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
       value: PhasePlatform (3)
@@ -9964,6 +9997,14 @@ PrefabInstance:
     - target: {fileID: 1025649911744200828, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: phaseTime
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: solidTime
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
@@ -10353,11 +10394,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: phaseTime
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: solidTime
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
@@ -12730,11 +12771,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: phaseTime
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: solidTime
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
@@ -13080,11 +13121,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: phaseTime
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: solidTime
-      value: 1
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name
@@ -16960,6 +17001,14 @@ PrefabInstance:
     - target: {fileID: 1025649911744200828, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: phaseTime
+      value: 1.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1216670718596918480, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
+      propertyPath: solidTime
+      value: 1.5
       objectReference: {fileID: 0}
     - target: {fileID: 7181605442890297798, guid: 7f2ee707fa8843d49905180700e94e35, type: 3}
       propertyPath: m_Name

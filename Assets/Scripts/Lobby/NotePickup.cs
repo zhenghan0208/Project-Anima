@@ -13,7 +13,16 @@ public class NotePickup : MonoBehaviour, IInteractable
     [Header("UI")]
     public NoteUI noteUI;
 
+    [Header("World Space Text")]
+    public GameObject readMeText;
+
     private bool collected;
+
+    void Start()
+    {
+        if (readMeText != null)
+            readMeText.SetActive(true);
+    }
 
     public void Interact()
     {
@@ -38,24 +47,23 @@ public class NotePickup : MonoBehaviour, IInteractable
         PlayerInteract player = FindFirstObjectByType<PlayerInteract>();
 
         if (player != null)
-        {
             player.ClearInteractable();
-        }
+
+        if (readMeText != null)
+            readMeText.SetActive(false);
 
         gameObject.SetActive(false);
     }
 
     void OnTriggerEnter(Collider other)
     {
-        if (!other.CompareTag("Player"))
+        if (!other.CompareTag("Player") || collected)
             return;
 
         PlayerInteract interact = other.GetComponent<PlayerInteract>();
 
         if (interact != null)
-        {
             interact.SetInteractable(this);
-        }
     }
 
     void OnTriggerExit(Collider other)
@@ -66,8 +74,6 @@ public class NotePickup : MonoBehaviour, IInteractable
         PlayerInteract interact = other.GetComponent<PlayerInteract>();
 
         if (interact != null)
-        {
             interact.ClearInteractable();
-        }
     }
 }

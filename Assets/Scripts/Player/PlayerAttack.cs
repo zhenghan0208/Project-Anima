@@ -3,12 +3,14 @@ using UnityEngine;
 
 public class PlayerAttack : MonoBehaviour
 {
-    [Header("Attack")]
-    public Transform attackPoint;
-    public float attackRadius = 1f;
-
-    [Header("Layers")]
+    [Header("Enemy Attack")]
+    public Transform enemyAttackPoint;
+    public float enemyAttackRadius = 1f;
     public LayerMask enemyLayer;
+
+    [Header("Ground Attack")]
+    public Transform groundAttackPoint;
+    public float groundAttackRadius = 1f;
     public LayerMask groundLayer;
 
     [Header("Cooldown")]
@@ -29,7 +31,7 @@ public class PlayerAttack : MonoBehaviour
     {
         attackTimer -= Time.deltaTime;
 
-        if (!playerAbility.hasWeapon)
+        if (playerAbility == null || !playerAbility.hasWeapon)
             return;
 
         if (Input.GetMouseButtonDown(0) && attackTimer <= 0f)
@@ -52,73 +54,78 @@ public class PlayerAttack : MonoBehaviour
         PlayAttackSFX();
 
         // =========================
-        // Enemy
+        // Enemy Attack
         // =========================
 
-        Collider[] enemyHits = Physics.OverlapSphere(
-            attackPoint.position,
-            attackRadius,
-            enemyLayer
-        );
-
-        foreach (Collider hit in enemyHits)
+        if (enemyAttackPoint != null)
         {
-            EnemyHealth enemyHealth =
-                hit.GetComponentInParent<EnemyHealth>();
+            Collider[] enemyHits = Physics.OverlapSphere(
+                enemyAttackPoint.position,
+                enemyAttackRadius,
+                enemyLayer
+            );
 
-            if (enemyHealth != null)
+            foreach (Collider hit in enemyHits)
             {
-                enemyHealth.TakeDamage(1, transform.position);
+                EnemyHealth enemyHealth =
+                    hit.GetComponentInParent<EnemyHealth>();
+
+                if (enemyHealth != null)
+                {
+                    enemyHealth.TakeDamage(1, transform.position);
+                }
             }
         }
 
         // =========================
-        // Ground / Environment
+        // Ground / Environment Attack
         // =========================
 
-        Collider[] groundHits = Physics.OverlapSphere(
-            attackPoint.position,
-            attackRadius,
-            groundLayer
-        );
-
-        foreach (Collider hit in groundHits)
+        if (groundAttackPoint != null)
         {
-            // Breakable Block
-            BreakableBlock breakableBlock =
-                hit.GetComponentInParent<BreakableBlock>();
+            Collider[] groundHits = Physics.OverlapSphere(
+                groundAttackPoint.position,
+                groundAttackRadius,
+                groundLayer
+            );
 
-            if (breakableBlock != null)
+            foreach (Collider hit in groundHits)
             {
-                breakableBlock.TakeDamage(1);
-            }
+                // Breakable Block
+                BreakableBlock breakableBlock =
+                    hit.GetComponentInParent<BreakableBlock>();
 
-            // L Shape Obstacle
-            LShapeObstacle lShapeObstacle =
-                hit.GetComponentInParent<LShapeObstacle>();
+                if (breakableBlock != null)
+                {
+                    breakableBlock.TakeDamage(1);
+                }
 
-            if (lShapeObstacle != null)
-            {
-                // Pass the actual collider hit by the attack.
-                lShapeObstacle.Hit(hit);
-            }
+                // L Shape Obstacle
+                LShapeObstacle lShapeObstacle =
+                    hit.GetComponentInParent<LShapeObstacle>();
 
-            // Ice Prison
-            IcePrison icePrison =
-                hit.GetComponentInParent<IcePrison>();
+                if (lShapeObstacle != null)
+                {
+                    lShapeObstacle.Hit(hit);
+                }
 
-            if (icePrison != null)
-            {
-                icePrison.TakeDamage();
-            }
+                // Ice Prison
+                IcePrison icePrison =
+                    hit.GetComponentInParent<IcePrison>();
 
-            // Ice Block
-            IceBlock iceBlock =
-                hit.GetComponentInParent<IceBlock>();
+                if (icePrison != null)
+                {
+                    icePrison.TakeDamage();
+                }
 
-            if (iceBlock != null)
-            {
-                iceBlock.TakeDamage();
+                // Ice Block
+                IceBlock iceBlock =
+                    hit.GetComponentInParent<IceBlock>();
+
+                if (iceBlock != null)
+                {
+                    iceBlock.TakeDamage();
+                }
             }
         }
     }
@@ -133,19 +140,38 @@ public class PlayerAttack : MonoBehaviour
         }
     }
 
-
     void OnDrawGizmosSelected()
     {
-        if (attackPoint == null)
-            return;
+        // Enemy Attack Range
+        if (enemyAttackPoint != null)
+        {
+            Gizmos.color = Color.red;
+            Gizmos.DrawWireSphere(
+                enemyAttackPoint.position,
+                enemyAttackRadius
+            );
 
-        // Attack range
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(attackPoint.position, attackRadius);
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawSphere(
+                enemyAttackPoint.position,
+                0.05f
+            );
+        }
 
-        // Show attack point
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawSphere(attackPoint.position, 0.05f);
+        // Ground Attack Range
+        if (groundAttackPoint != null)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(
+                groundAttackPoint.position,
+                groundAttackRadius
+            );
+
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawSphere(
+                groundAttackPoint.position,
+                0.05f
+            );
+        }
     }
-
 }

@@ -166,7 +166,7 @@ GameObject:
   - component: {fileID: 6151714870318006869}
   m_Layer: 6
   m_Name: BigEnemy
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -332,7 +332,7 @@ MonoBehaviour:
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashTime: 0.1
   arenaManager: {fileID: 0}
-  voidDeathY: -10
+  voidDeathY: -20
 --- !u!114 &5883077432020796229
 MonoBehaviour:
   m_ObjectHideFlags: 0

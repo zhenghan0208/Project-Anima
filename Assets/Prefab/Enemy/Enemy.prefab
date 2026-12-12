@@ -165,7 +165,7 @@ GameObject:
   - component: {fileID: 1247286426586154644}
   m_Layer: 6
   m_Name: Enemy
-  m_TagString: Untagged
+  m_TagString: Enemy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -323,7 +323,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb3d1359e1cf7743823fa7607a7423d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 5
+  maxHealth: 3
   currentHealth: 0
   knockbackForce: 5
   meshRenderers:
@@ -331,7 +331,7 @@ MonoBehaviour:
   hitColor: {r: 1, g: 0, b: 0, a: 1}
   hitFlashTime: 0.1
   arenaManager: {fileID: 0}
-  voidDeathY: -10
+  voidDeathY: -20
 --- !u!114 &5883077432020796229
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -397,6 +397,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CockroachAnimator
   animator: {fileID: 4820310368020262596}
+  visual: {fileID: 0}
   walkingState: Walking
   hurtState: Hurt
   deadState: Dead
+  startsFacingRight: 1

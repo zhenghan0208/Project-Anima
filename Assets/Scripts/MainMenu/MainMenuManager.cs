@@ -19,11 +19,15 @@ public class MainMenuManager : MonoBehaviour
     }
 
     // New Game
+    // New Game
     public void Play()
     {
         PlayerReturnData.ClearPosition();
 
         LevelUnlockManager.ResetProgress();
+
+        // Reset Camera Animation Records
+        LevelUnlockEnvironment.ResetCameraAnimationRecords();
 
         SceneManager.LoadScene(lobbySceneName);
     }

@@ -42,6 +42,14 @@ public class PuzzleGameManager : MonoBehaviour
             closeButton.onClick.AddListener(ClosePuzzle);
     }
 
+    void Update()
+    {
+        if (puzzleGamePanel != null && puzzleGamePanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        {
+            ClosePuzzle();
+        }
+    }
+
     void OnDestroy()
     {
         if (closeButton != null)

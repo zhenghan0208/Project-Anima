@@ -22,6 +22,10 @@ public class PlayerHealth : MonoBehaviour
     public float graveDuration = 2f;
     public float blinkInterval = 0.25f;
 
+    [Header("Respawn Invincibility")]
+    public float invincibilityDuration = 1f;
+    private bool isInvincible;
+
     [Header("Grave")]
     public GameObject gravePrefab;
     private GameObject currentGrave;
@@ -92,7 +96,7 @@ public class PlayerHealth : MonoBehaviour
 
     public void TakeDamage(int damage, Vector3 hitPoint)
     {
-        if (isDead)
+        if (isDead || isInvincible)
             return;
 
         if (playerController != null)
@@ -315,8 +319,22 @@ public class PlayerHealth : MonoBehaviour
             playerController.enabled = true;
 
         isDead = false;
+        StartCoroutine(InvincibilityRoutine());
 
         Debug.Log("Player Respawned!");
+    }
+
+    IEnumerator InvincibilityRoutine()
+    {
+        isInvincible = true;
+
+        Debug.Log("Player is invincible!");
+
+        yield return new WaitForSeconds(invincibilityDuration);
+
+        isInvincible = false;
+
+        Debug.Log("Player invincibility ended!");
     }
 
     // =========================

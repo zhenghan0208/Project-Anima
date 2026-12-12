@@ -101,6 +101,12 @@ public class ThirdPersonPlayerController : MonoBehaviour
 
     void HandleJump()
     {
+        PlayerCarrySystem carrySystem =
+            GetComponent<PlayerCarrySystem>();
+
+        if (carrySystem != null && carrySystem.IsCarrying)
+            return;
+
         if (controller.isGrounded && Input.GetButtonDown("Jump"))
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);

@@ -1,8 +1,10 @@
+
 using UnityEngine;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine.SceneManagement;
+using Unity.Cinemachine;
 
 public class ArenaManager : MonoBehaviour
 {
@@ -49,6 +51,30 @@ public class ArenaManager : MonoBehaviour
     public AudioClip stage3BGM;
     public AudioClip victoryBGM;
 
+    // ==============================
+    // CAMERA SETTINGS
+    // ==============================
+
+    [Header("Sequence Camera")]
+    public CinemachineCamera sequenceCamera;
+
+    [Header("Intro Camera")]
+    public Transform cameraStartPoint;
+    public Transform cameraEndPoint;
+    public float introMoveDuration = 3f;
+
+    [Header("Spawn Camera")]
+    public Transform leftCameraPoint;
+    public Transform rightCameraPoint;
+
+    [Header("Camera Settings")]
+    public int sequenceCameraPriority = 100;
+    public float cameraMoveDuration = 1f;
+    public float cameraReturnBlendWait = 1f;
+
+    private int originalCameraPriority;
+    private bool sequenceCameraActive;
+
     private readonly HashSet<GameObject> activeEnemies =
         new HashSet<GameObject>();
 
@@ -64,44 +90,345 @@ public class ArenaManager : MonoBehaviour
 
         UpdateEnemyCountUI();
 
+        StartCoroutine(ArenaIntroRoutine());
+    }
+
+    // ==============================
+    // INTRO CAMERA
+    // ==============================
+
+    IEnumerator ArenaIntroRoutine()
+    {
+        if (sequenceCamera != null)
+        {
+            originalCameraPriority = sequenceCamera.Priority;
+
+            ActivateSequenceCamera();
+
+            if (cameraStartPoint != null)
+            {
+                sequenceCamera.transform.SetPositionAndRotation(
+                    cameraStartPoint.position,
+                    cameraStartPoint.rotation
+                );
+            }
+
+            yield return null;
+
+            if (cameraEndPoint != null)
+            {
+                yield return StartCoroutine(
+                    MoveCameraTo(
+                        cameraEndPoint,
+                        introMoveDuration
+                    )
+                );
+            }
+            else
+            {
+                Debug.LogWarning(
+                    "ArenaManager: Camera End Point is missing!"
+                );
+            }
+
+            ReturnCameraToPlayer();
+        }
+
         StartStage(1);
     }
+
+    // ==============================
+    // CAMERA MOVEMENT
+    // ==============================
+
+    void ActivateSequenceCamera()
+    {
+        if (sequenceCamera == null)
+            return;
+
+        if (!sequenceCameraActive)
+        {
+            if (Camera.main != null)
+            {
+                sequenceCamera.transform.SetPositionAndRotation(
+                    Camera.main.transform.position,
+                    Camera.main.transform.rotation
+                );
+            }
+
+            sequenceCamera.Priority = sequenceCameraPriority;
+            sequenceCameraActive = true;
+        }
+    }
+
+    IEnumerator MoveCameraTo(Transform target, float duration)
+    {
+        if (sequenceCamera == null || target == null)
+            yield break;
+
+        Vector3 startPosition =
+            sequenceCamera.transform.position;
+
+        Quaternion startRotation =
+            sequenceCamera.transform.rotation;
+
+        Vector3 targetPosition = target.position;
+        Quaternion targetRotation = target.rotation;
+
+        float timer = 0f;
+
+        while (timer < duration)
+        {
+            timer += Time.deltaTime;
+
+            float t = duration > 0f
+                ? Mathf.Clamp01(timer / duration)
+                : 1f;
+
+            t = Mathf.SmoothStep(0f, 1f, t);
+
+            sequenceCamera.transform.position =
+                Vector3.Lerp(
+                    startPosition,
+                    targetPosition,
+                    t
+                );
+
+            sequenceCamera.transform.rotation =
+                Quaternion.Slerp(
+                    startRotation,
+                    targetRotation,
+                    t
+                );
+
+            yield return null;
+        }
+
+        sequenceCamera.transform.SetPositionAndRotation(
+            targetPosition,
+            targetRotation
+        );
+    }
+
+    void ReturnCameraToPlayer()
+    {
+        if (sequenceCamera == null)
+            return;
+
+        sequenceCamera.Priority = originalCameraPriority;
+        sequenceCameraActive = false;
+    }
+
+    IEnumerator MoveCameraAndReturnToPlayer(Transform target)
+    {
+        if (sequenceCamera == null || target == null)
+            yield break;
+
+        ActivateSequenceCamera();
+
+        yield return StartCoroutine(
+            MoveCameraTo(target, cameraMoveDuration)
+        );
+    }
+
+    IEnumerator ReturnCameraRoutine()
+    {
+        ReturnCameraToPlayer();
+
+        yield return new WaitForSeconds(cameraReturnBlendWait);
+    }
+
+    // ==============================
+    // STAGE SYSTEM
+    // ==============================
 
     void StartStage(int stage)
     {
         currentStage = stage;
         PlayStageBGM(currentStage);
-        stageStarted = true;
+
+        stageStarted = false;
         changingStage = false;
 
         if (stageText != null)
             stageText.text = "Stage " + currentStage;
 
+        StartCoroutine(StageSpawnSequence());
+    }
+
+    IEnumerator StageSpawnSequence()
+    {
+        ActivateSequenceCamera();
+
+        yield return null;
+
+        // LEFT SIDE
+        if (leftCameraPoint != null)
+        {
+            yield return StartCoroutine(
+                MoveCameraTo(leftCameraPoint, cameraMoveDuration)
+            );
+        }
+
         switch (currentStage)
         {
             case 1:
-                StartCoroutine(SpawnFromBothSidesRoutine(
-                    normalCockroachPrefab,
-                    normalCountPerSide
-                ));
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        normalCockroachPrefab,
+                        normalCountPerSide,
+                        leftSpawnPoint
+                    )
+                );
                 break;
 
             case 2:
-                StartCoroutine(SpawnStage2Routine());
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        normalCockroachPrefab,
+                        stage2NormalCountPerSide,
+                        leftSpawnPoint
+                    )
+                );
+
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        bigCockroachPrefab,
+                        Mathf.CeilToInt(bigCockroachCount / 2f),
+                        leftSpawnPoint
+                    )
+                );
                 break;
 
             case 3:
-                StartCoroutine(SpawnStage3Routine());
-                break;
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        normalCockroachPrefab,
+                        stage3NormalCountPerSide,
+                        leftSpawnPoint
+                    )
+                );
 
-            default:
-                WinGame();
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        bigCockroachPrefab,
+                        Mathf.CeilToInt(stage3BigCockroachCount / 2f),
+                        leftSpawnPoint
+                    )
+                );
+
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        flyingCockroachPrefab,
+                        flyingCountPerSide,
+                        leftSpawnPoint
+                    )
+                );
                 break;
         }
 
+        // RIGHT SIDE
+        if (rightCameraPoint != null)
+        {
+            yield return StartCoroutine(
+                MoveCameraTo(rightCameraPoint, cameraMoveDuration)
+            );
+        }
+
+        switch (currentStage)
+        {
+            case 1:
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        normalCockroachPrefab,
+                        normalCountPerSide,
+                        rightSpawnPoint
+                    )
+                );
+                break;
+
+            case 2:
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        normalCockroachPrefab,
+                        stage2NormalCountPerSide,
+                        rightSpawnPoint
+                    )
+                );
+
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        bigCockroachPrefab,
+                        bigCockroachCount / 2,
+                        rightSpawnPoint
+                    )
+                );
+                break;
+
+            case 3:
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        normalCockroachPrefab,
+                        stage3NormalCountPerSide,
+                        rightSpawnPoint
+                    )
+                );
+
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        bigCockroachPrefab,
+                        stage3BigCockroachCount / 2,
+                        rightSpawnPoint
+                    )
+                );
+
+                yield return StartCoroutine(
+                    SpawnOnSideRoutine(
+                        flyingCockroachPrefab,
+                        flyingCountPerSide,
+                        rightSpawnPoint
+                    )
+                );
+                break;
+        }
+
+        // RETURN TO PLAYER
+        yield return StartCoroutine(ReturnCameraRoutine());
+
+        stageStarted = true;
+
         UpdateEnemyCountUI();
+
         CheckStageCleared();
     }
+
+    IEnumerator SpawnOnSideRoutine(
+        GameObject prefab,
+        int count,
+        Transform spawnPoint
+    )
+    {
+        for (int i = 0; i < count; i++)
+        {
+            if (spawnPoint != null)
+            {
+                Vector3 position = spawnPoint.position;
+
+                position.x += Random.Range(
+                    -spawnRandomOffsetX,
+                    spawnRandomOffsetX
+                );
+
+                SpawnEnemy(prefab, spawnPoint, position);
+            }
+
+            yield return new WaitForSeconds(spawnInterval);
+        }
+    }
+
+    // ==============================
+    // ORIGINAL SPAWN FUNCTIONS
+    // ==============================
 
     IEnumerator SpawnStage2Routine()
     {
@@ -233,6 +560,10 @@ public class ArenaManager : MonoBehaviour
         return enemy;
     }
 
+    // ==============================
+    // ENEMY REGISTRATION
+    // ==============================
+
     public void RegisterEnemy(GameObject enemy)
     {
         if (enemy == null)
@@ -269,6 +600,10 @@ public class ArenaManager : MonoBehaviour
         }
     }
 
+    // ==============================
+    // STAGE CLEAR
+    // ==============================
+
     void CheckStageCleared()
     {
         if (!stageStarted || changingStage || gameWon)
@@ -278,6 +613,7 @@ public class ArenaManager : MonoBehaviour
             return;
 
         changingStage = true;
+
         StartCoroutine(NextStage());
     }
 
@@ -298,6 +634,10 @@ public class ArenaManager : MonoBehaviour
         }
     }
 
+    // ==============================
+    // VICTORY
+    // ==============================
+
     void WinGame()
     {
         stageStarted = false;
@@ -309,17 +649,14 @@ public class ArenaManager : MonoBehaviour
         if (enemyCountText != null)
             enemyCountText.text = "Enemies: 0";
 
-        // 显示胜利 UI
         if (victoryPanel != null)
             victoryPanel.SetActive(true);
 
-        // 播放胜利音乐
         if (AudioManager.Instance != null && victoryBGM != null)
         {
             AudioManager.Instance.PlayMusic(victoryBGM);
         }
 
-        // 玩家庆祝动画
         PlayerController player =
             FindFirstObjectByType<PlayerController>();
 
@@ -328,7 +665,6 @@ public class ArenaManager : MonoBehaviour
             player.StartCelebration();
         }
 
-        // 开始切换 Scene
         StartCoroutine(VictoryTransitionRoutine());
 
         Debug.Log("Arena completed!");
@@ -349,6 +685,10 @@ public class ArenaManager : MonoBehaviour
             );
         }
     }
+
+    // ==============================
+    // BGM
+    // ==============================
 
     void PlayStageBGM(int stage)
     {
