@@ -22,11 +22,22 @@ public class LevelUnlockEnvironment : MonoBehaviour
     [Header("Environment Changes")]
     public LevelEnvironment[] environmentChanges;
 
+    [Header("Player")]
+    public GameObject player;
+
     private Coroutine[] cameraCoroutines;
 
     void Start()
     {
         cameraCoroutines = new Coroutine[environmentChanges.Length];
+
+        if (player == null)
+        {
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+
+            if (playerObject != null)
+                player = playerObject;
+        }
 
         UpdateEnvironment();
     }
@@ -95,12 +106,22 @@ public class LevelUnlockEnvironment : MonoBehaviour
 
     IEnumerator PlayCameraAnimation(GameObject cameraObject, float duration)
     {
+        // Disable Player
+        if (player != null)
+            player.SetActive(false);
+
+        // Enable Camera Animation
         cameraObject.SetActive(true);
 
         yield return new WaitForSeconds(duration);
 
+        // Disable Camera Animation
         if (cameraObject != null)
             cameraObject.SetActive(false);
+
+        // Enable Player
+        if (player != null)
+            player.SetActive(true);
     }
 
     public static void ResetCameraAnimationRecords()
