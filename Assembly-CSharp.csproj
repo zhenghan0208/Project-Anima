@@ -126,6 +126,7 @@
     <Compile Include="Assets\Scripts\Obstacles\WaterHazardManager.cs" />
     <Compile Include="Assets\Scripts\Player\PlayerAnimator.cs" />
     <Compile Include="Assets\Scripts\Obstacles\WaterHazardOutlet.cs" />
+    <Compile Include="Assets\Scripts\AudioManager\AudioSettingsUI.cs" />
     <Compile Include="Assets\Scripts\Obstacles\FallingPlatform.cs" />
     <Compile Include="Assets\Scripts\Obstacles\Spike.cs" />
     <Compile Include="Assets\Scripts\Ability\AbilityType.cs" />

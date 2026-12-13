@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerAnimator : MonoBehaviour
@@ -36,5 +37,15 @@ public class PlayerAnimator : MonoBehaviour
     public void PlayAttack()
     {
         animator.SetTrigger("Attack");
+    }
+
+    public void PlayDoubleJump()
+    {
+        animator.SetTrigger("DoubleJump");
+    }
+
+    public void PlayDash()
+    {
+        animator.SetTrigger("Dash");
     }
 }

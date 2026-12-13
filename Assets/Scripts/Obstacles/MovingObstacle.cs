@@ -26,6 +26,10 @@ public class MovingObstacle : MonoBehaviour
     [Header("Damage")]
     public int damage = 1;
 
+    [Header("Rotation")]
+    public bool enableRotation = true;
+    public float rotationSpeed = 180f;
+
     private Rigidbody rb;
 
     private int currentPointIndex = 0;
@@ -99,6 +103,22 @@ public class MovingObstacle : MonoBehaviour
         {
             MoveBetweenPoints();
         }
+
+        if (enableRotation)
+        {
+            RotateObstacle();
+        }
+    }
+
+    void RotateObstacle()
+    {
+        Quaternion rotationAmount = Quaternion.Euler(
+            0f,
+            0f,
+            rotationSpeed * Time.fixedDeltaTime
+        );
+
+        rb.MoveRotation(rb.rotation * rotationAmount);
     }
 
     // =========================

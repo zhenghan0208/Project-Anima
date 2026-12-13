@@ -1,4 +1,4 @@
-using System.Collections;
+
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -11,17 +11,11 @@ public class PressurePlate : MonoBehaviour
     public float pressDistance = 0.15f;
     public float pressSpeed = 5f;
 
-    [Header("Ice Block")]
-    public float meltTime = 3f;
-
     private Vector3 originalPosition;
     private Vector3 pressedPosition;
 
     private HashSet<Collider> objectsOnPlate =
         new HashSet<Collider>();
-
-    private IceBlock currentIceBlock;
-    private Coroutine meltCoroutine;
 
     private bool isPressed;
 
@@ -47,61 +41,26 @@ public class PressurePlate : MonoBehaviour
 
     void OnTriggerEnter(Collider other)
     {
-        // =========================
         // Player
-        // =========================
-
         if (other.CompareTag("Player"))
         {
             AddObject(other);
             return;
         }
 
-        // =========================
         // Ice Block
-        // =========================
-
         IceBlock iceBlock =
             other.GetComponentInParent<IceBlock>();
 
         if (iceBlock != null)
         {
             AddObject(other);
-
-            if (currentIceBlock == null)
-            {
-                currentIceBlock = iceBlock;
-
-                if (meltCoroutine != null)
-                {
-                    StopCoroutine(meltCoroutine);
-                }
-
-                meltCoroutine =
-                    StartCoroutine(MeltRoutine());
-            }
         }
     }
 
     void OnTriggerExit(Collider other)
     {
         RemoveObject(other);
-
-        // If this was the current ice block
-        IceBlock iceBlock =
-            other.GetComponentInParent<IceBlock>();
-
-        if (iceBlock != null &&
-            iceBlock == currentIceBlock)
-        {
-            currentIceBlock = null;
-
-            if (meltCoroutine != null)
-            {
-                StopCoroutine(meltCoroutine);
-                meltCoroutine = null;
-            }
-        }
     }
 
     void AddObject(Collider other)
@@ -114,7 +73,6 @@ public class PressurePlate : MonoBehaviour
         if (!isPressed)
         {
             isPressed = true;
-
             Activate();
         }
     }
@@ -129,27 +87,18 @@ public class PressurePlate : MonoBehaviour
         CheckRelease();
     }
 
-    // =========================
-    // Called when IceBlock melts
-    // =========================
-
+    // Called by IceBlock before it is destroyed
     public void RemoveIceBlock(IceBlock iceBlock)
     {
         if (iceBlock == null)
             return;
 
-        // Find all colliders belonging to this IceBlock
         Collider[] colliders =
             iceBlock.GetComponentsInChildren<Collider>();
 
         foreach (Collider col in colliders)
         {
             objectsOnPlate.Remove(col);
-        }
-
-        if (currentIceBlock == iceBlock)
-        {
-            currentIceBlock = null;
         }
 
         CheckRelease();
@@ -160,43 +109,19 @@ public class PressurePlate : MonoBehaviour
         if (objectsOnPlate.Count == 0)
         {
             isPressed = false;
-
             Deactivate();
         }
-    }
-
-    IEnumerator MeltRoutine()
-    {
-        yield return new WaitForSeconds(meltTime);
-
-        if (currentIceBlock != null)
-        {
-            IceBlock iceBlock = currentIceBlock;
-
-            // Tell the pressure plate that the ice is disappearing
-            RemoveIceBlock(iceBlock);
-
-            // Then melt the ice
-            iceBlock.StartMelting();
-        }
-
-        currentIceBlock = null;
-        meltCoroutine = null;
     }
 
     void Activate()
     {
         if (triggeredPlatform != null)
-        {
             triggeredPlatform.Activate();
-        }
     }
 
     void Deactivate()
     {
         if (triggeredPlatform != null)
-        {
             triggeredPlatform.Deactivate();
-        }
     }
 }

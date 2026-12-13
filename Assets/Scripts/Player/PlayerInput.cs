@@ -1,3 +1,4 @@
+
 using UnityEngine;
 
 public class PlayerInput : MonoBehaviour
@@ -6,7 +7,6 @@ public class PlayerInput : MonoBehaviour
     public float MoveInput { get; private set; }
     public bool JumpPressed { get; private set; }
     public bool JumpHeld { get; private set; }
-
     public bool DashPressed { get; private set; }
 
     void Update()
@@ -34,5 +34,12 @@ public class PlayerInput : MonoBehaviour
     public void ResetDash()
     {
         DashPressed = false;
+    }
+
+    public void ResetMovementAbilities()
+    {
+        ResetJump();
+        ResetDash();
+        JumpHeld = false;
     }
 }

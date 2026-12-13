@@ -18,6 +18,8 @@ public class PlayerAttack : MonoBehaviour
 
     private PlayerAbility playerAbility;
     private PlayerAnimator playerAnimator;
+    private PlayerController playerController;
+    private PlayerHealth playerHealth;
 
     private float attackTimer;
 
@@ -25,10 +27,30 @@ public class PlayerAttack : MonoBehaviour
     {
         playerAbility = GetComponent<PlayerAbility>();
         playerAnimator = GetComponentInChildren<PlayerAnimator>();
+        playerController = GetComponentInParent<PlayerController>();
+        playerHealth = GetComponentInParent<PlayerHealth>();
+
+        if (playerHealth == null)
+        {
+            playerHealth = GetComponentInChildren<PlayerHealth>();
+        }
+
+        if (playerController == null)
+        {
+            playerController = GetComponentInChildren<PlayerController>();
+        }
+
+        if (playerController == null)
+        {
+            Debug.LogError("PlayerAttack: PlayerController not found!", this);
+        }
     }
 
     void Update()
     {
+        if (playerHealth == null || playerHealth.IsDead)
+            return;
+
         attackTimer -= Time.deltaTime;
 
         if (playerAbility == null || !playerAbility.hasWeapon)
@@ -42,6 +64,13 @@ public class PlayerAttack : MonoBehaviour
 
     void Attack()
     {
+        if (playerHealth == null || playerHealth.IsDead)
+            return;
+
+        // Extra protection
+        if (playerController == null || playerController.IsRespawnLocked)
+            return;
+
         attackTimer = attackCooldown;
 
         // Play attack animation

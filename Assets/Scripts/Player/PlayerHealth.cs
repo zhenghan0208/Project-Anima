@@ -33,6 +33,7 @@ public class PlayerHealth : MonoBehaviour
     public int blinkCount = 4;
 
     private bool isDead;
+    public bool IsDead => isDead;
 
     private PlayerController playerController;
     private PlayerAnimator playerAnimator;
@@ -316,9 +317,15 @@ public class PlayerHealth : MonoBehaviour
             animator.SetBool(deathParameter, false);
 
         if (playerController != null)
+        {
             playerController.enabled = true;
 
+            // Lock movement abilities during respawn
+            playerController.SetRespawnLocked(true);
+        }
+
         isDead = false;
+
         StartCoroutine(InvincibilityRoutine());
 
         Debug.Log("Player Respawned!");
@@ -333,6 +340,12 @@ public class PlayerHealth : MonoBehaviour
         yield return new WaitForSeconds(invincibilityDuration);
 
         isInvincible = false;
+
+        // Unlock player movement abilities
+        if (playerController != null)
+        {
+            playerController.SetRespawnLocked(false);
+        }
 
         Debug.Log("Player invincibility ended!");
     }

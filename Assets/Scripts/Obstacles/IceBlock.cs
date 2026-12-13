@@ -1,4 +1,5 @@
 
+using System.Collections;
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
@@ -9,6 +10,9 @@ public class IceBlock : MonoBehaviour
 
     [Header("Hit Me Animation")]
     public GameObject hitMeSprite;
+
+    [Header("Melt Settings")]
+    public float meltTime = 3f;
 
     [Header("Respawn")]
     public GameObject iceBlockPrefab;
@@ -24,18 +28,13 @@ public class IceBlock : MonoBehaviour
     void Awake()
     {
         if (rb == null)
-        {
             rb = GetComponent<Rigidbody>();
-        }
 
         rb.isKinematic = true;
         rb.useGravity = false;
 
-        // 初始显示 Hit Me Sprite
         if (hitMeSprite != null)
-        {
             hitMeSprite.SetActive(true);
-        }
     }
 
     void Update()
@@ -57,14 +56,23 @@ public class IceBlock : MonoBehaviour
 
         isReleased = true;
 
-        // 关闭 Hit Me Sprite Animation
+        // 关闭 Hit Me Sprite
         if (hitMeSprite != null)
-        {
             hitMeSprite.SetActive(false);
-        }
 
+        // 开始掉落
         rb.isKinematic = false;
         rb.useGravity = true;
+
+        // 从被攻击的这一刻开始计算融化时间
+        StartCoroutine(MeltRoutine());
+    }
+
+    IEnumerator MeltRoutine()
+    {
+        yield return new WaitForSeconds(meltTime);
+
+        RespawnIceBlock();
     }
 
     public void StartMelting()
@@ -82,7 +90,7 @@ public class IceBlock : MonoBehaviour
 
         isMelting = true;
 
-        // 通知 Pressure Plate 移除当前 Ice Block
+        // 通知 Pressure Plates 移除当前 Ice Block
         PressurePlate[] pressurePlates =
             FindObjectsByType<PressurePlate>(
                 FindObjectsInactive.Include,
@@ -91,12 +99,12 @@ public class IceBlock : MonoBehaviour
 
         foreach (PressurePlate plate in pressurePlates)
         {
-            plate.RemoveIceBlock(this);
+            if (plate != null)
+                plate.RemoveIceBlock(this);
         }
 
         // 生成新的 Ice Block
-        if (iceBlockPrefab != null &&
-            respawnPoint != null)
+        if (iceBlockPrefab != null && respawnPoint != null)
         {
             Instantiate(
                 iceBlockPrefab,
@@ -111,7 +119,6 @@ public class IceBlock : MonoBehaviour
             );
         }
 
-        // 删除旧 Ice Block
         Destroy(gameObject);
     }
 }

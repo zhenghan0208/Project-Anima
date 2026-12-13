@@ -56,12 +56,15 @@ public class PlayerController : MonoBehaviour
     public float celebrationJumpInterval = 0.4f;
     private float celebrationTimer;
 
+    public bool IsRespawnLocked { get; private set; }
+
     private Rigidbody rb;
     private PlayerInput playerInput;
     private GroundCheck groundCheck;
     private Vector3 velocity;
     private PlayerAbility playerAbility;
     private bool isFrozen;
+    private PlayerAnimator playerAnimator;
 
     void Awake()
     {
@@ -74,6 +77,7 @@ public class PlayerController : MonoBehaviour
         rb.interpolation = RigidbodyInterpolation.Interpolate;
 
         rb.constraints = RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
+        playerAnimator = GetComponentInChildren<PlayerAnimator>();
     }
 
     void Update()
@@ -199,6 +203,9 @@ public class PlayerController : MonoBehaviour
 
     void HandleJump()
     {
+        if (IsRespawnLocked)
+            return;
+
         if (isCelebrating)
             return;
 
@@ -209,6 +216,7 @@ public class PlayerController : MonoBehaviour
         {
             if (coyoteCounter > 0f)
             {
+                // Normal Jump
                 velocity.y = jumpForce;
 
                 coyoteCounter = 0f;
@@ -219,11 +227,15 @@ public class PlayerController : MonoBehaviour
             }
             else if (playerAbility.hasDoubleJump && canDoubleJump)
             {
+                // Double Jump
                 velocity.y = jumpForce;
 
                 canDoubleJump = false;
 
                 playerInput.ResetJump();
+
+                if (playerAnimator != null)
+                    playerAnimator.PlayDoubleJump();
 
                 PlayJumpSFX();
             }
@@ -298,6 +310,9 @@ public class PlayerController : MonoBehaviour
 
     void HandleDash()
     {
+        if (IsRespawnLocked)
+            return;
+
         if (isCelebrating)
             return;
 
@@ -325,6 +340,10 @@ public class PlayerController : MonoBehaviour
         dashCooldownTimer = dashCooldown;
 
         playerInput.ResetDash();
+
+        // Play Dash Animation
+        if (playerAnimator != null)
+            playerAnimator.PlayDash();
     }
 
     void Dash()
@@ -379,6 +398,22 @@ public class PlayerController : MonoBehaviour
         {
             velocity.x = 0f;
             velocity.y = 0f;
+        }
+    }
+
+    public void SetRespawnLocked(bool locked)
+    {
+        IsRespawnLocked = locked;
+
+        if (locked)
+        {
+            velocity.x = 0f;
+            velocity.y = 0f;
+
+            isDashing = false;
+            isKnockback = false;
+
+            playerInput.ResetMovementAbilities();
         }
     }
 }

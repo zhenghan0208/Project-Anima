@@ -54,10 +54,10 @@ public class AudioManager : MonoBehaviour
 
     public void PlayMusic(AudioClip clip)
     {
-        if (clip == null)
+        if (clip == null || musicSource == null)
             return;
 
-        if (musicSource.clip == clip)
+        if (musicSource.clip == clip && musicSource.isPlaying)
             return;
 
         musicSource.clip = clip;

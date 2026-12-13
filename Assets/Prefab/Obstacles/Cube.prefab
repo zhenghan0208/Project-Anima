@@ -157,6 +157,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::IceBlock
   rb: {fileID: 1264136438614018293}
   hitMeSprite: {fileID: 8988481686861341926}
+  meltTime: 10
   iceBlockPrefab: {fileID: 218565191161388592}
   respawnPoint: {fileID: 4656704058103402845, guid: bd916dd3b0aef8943a94792551fe57f2, type: 3}
   enableFallDestroy: 1

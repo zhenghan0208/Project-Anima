@@ -14,6 +14,11 @@ public class LevelUnlockEnvironment : MonoBehaviour
         public GameObject[] objectsToDisable;
         public GameObject[] objectsToEnable;
 
+        [Header("Player Position")]
+        public bool movePlayer = true;
+        public Vector3 targetPosition;
+        public Vector3 targetRotation;
+
         [Header("Camera Animation")]
         public GameObject cameraAnimation;
         public float animationDuration = 5f;
@@ -25,6 +30,9 @@ public class LevelUnlockEnvironment : MonoBehaviour
     [Header("Player")]
     public GameObject player;
 
+    [Header("Player Skin")]
+    public Renderer[] playerSkinRenderers;
+
     private Coroutine[] cameraCoroutines;
 
     void Start()
@@ -33,7 +41,8 @@ public class LevelUnlockEnvironment : MonoBehaviour
 
         if (player == null)
         {
-            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+            GameObject playerObject =
+                GameObject.FindGameObjectWithTag("Player");
 
             if (playerObject != null)
                 player = playerObject;
@@ -91,10 +100,7 @@ public class LevelUnlockEnvironment : MonoBehaviour
                     StopCoroutine(cameraCoroutines[i]);
 
                 cameraCoroutines[i] = StartCoroutine(
-                    PlayCameraAnimation(
-                        change.cameraAnimation,
-                        change.animationDuration
-                    )
+                    PlayCameraAnimation(change)
                 );
             }
             else
@@ -104,24 +110,45 @@ public class LevelUnlockEnvironment : MonoBehaviour
         }
     }
 
-    IEnumerator PlayCameraAnimation(GameObject cameraObject, float duration)
+    IEnumerator PlayCameraAnimation(LevelEnvironment change)
     {
-        // Disable Player
-        if (player != null)
-            player.SetActive(false);
+        // Hide Player Skin
+        if (playerSkinRenderers != null)
+        {
+            foreach (Renderer skin in playerSkinRenderers)
+            {
+                if (skin != null)
+                    skin.enabled = false;
+            }
+        }
+
+        // Move Player
+        if (player != null && change.movePlayer)
+        {
+            player.transform.SetPositionAndRotation(
+                change.targetPosition,
+                Quaternion.Euler(change.targetRotation)
+            );
+        }
 
         // Enable Camera Animation
-        cameraObject.SetActive(true);
+        change.cameraAnimation.SetActive(true);
 
-        yield return new WaitForSeconds(duration);
+        yield return new WaitForSeconds(change.animationDuration);
 
         // Disable Camera Animation
-        if (cameraObject != null)
-            cameraObject.SetActive(false);
+        if (change.cameraAnimation != null)
+            change.cameraAnimation.SetActive(false);
 
-        // Enable Player
-        if (player != null)
-            player.SetActive(true);
+        // Show Player Skin
+        if (playerSkinRenderers != null)
+        {
+            foreach (Renderer skin in playerSkinRenderers)
+            {
+                if (skin != null)
+                    skin.enabled = true;
+            }
+        }
     }
 
     public static void ResetCameraAnimationRecords()
