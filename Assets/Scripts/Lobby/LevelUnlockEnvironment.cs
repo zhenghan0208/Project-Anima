@@ -82,16 +82,20 @@ public class LevelUnlockEnvironment : MonoBehaviour
                 }
             }
 
-            // Camera Animation
-            if (change.cameraAnimation == null)
+            if (!isUnlocked)
+            {
+                if (change.cameraAnimation != null)
+                    change.cameraAnimation.SetActive(false);
+
                 continue;
+            }
 
             string playedKey =
                 "LevelCameraAnimationPlayed_" + change.requiredLevel;
 
             bool hasPlayed = PlayerPrefs.GetInt(playedKey, 0) == 1;
 
-            if (isUnlocked && !hasPlayed)
+            if (!hasPlayed)
             {
                 PlayerPrefs.SetInt(playedKey, 1);
                 PlayerPrefs.Save();
@@ -105,7 +109,8 @@ public class LevelUnlockEnvironment : MonoBehaviour
             }
             else
             {
-                change.cameraAnimation.SetActive(false);
+                if (change.cameraAnimation != null)
+                    change.cameraAnimation.SetActive(false);
             }
         }
     }
@@ -125,14 +130,30 @@ public class LevelUnlockEnvironment : MonoBehaviour
         // Move Player
         if (player != null && change.movePlayer)
         {
+            CharacterController characterController =
+                player.GetComponent<CharacterController>();
+
+            if (characterController != null)
+            {
+                characterController.enabled = false;
+            }
+
             player.transform.SetPositionAndRotation(
                 change.targetPosition,
                 Quaternion.Euler(change.targetRotation)
             );
+
+            if (characterController != null)
+            {
+                characterController.enabled = true;
+            }
+
+            Debug.Log("Player moved to: " + change.targetPosition);
         }
 
         // Enable Camera Animation
-        change.cameraAnimation.SetActive(true);
+        if (change.cameraAnimation != null)
+            change.cameraAnimation.SetActive(true);
 
         yield return new WaitForSeconds(change.animationDuration);
 
@@ -161,6 +182,6 @@ public class LevelUnlockEnvironment : MonoBehaviour
 
         PlayerPrefs.Save();
 
-        Debug.Log("Camera Animation Records Reset!");
+        Debug.Log("Camera Animation and Player Position Records Reset!");
     }
 }

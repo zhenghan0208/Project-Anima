@@ -5751,10 +5751,10 @@ MonoBehaviour:
   interactText: Press E to Read
   noteContent: 'Remember to clean up your toys
 
-    
 
-    Mommy and daddy are going
-    out, love you~'
+
+    Mommy and daddy are going out,
+    love you~'
   noteUI: {fileID: 1428719527}
   readMeText: {fileID: 1755161183}
 --- !u!65 &204009189
@@ -12375,11 +12375,11 @@ MonoBehaviour:
       m_Calls: []
   m_text: 'Mom and dad are going out now.
 
-    
+
 
     Remember to do your chores!
 
-    
+
 
     Breakfast
     and lunch is on the table.
@@ -25268,8 +25268,12 @@ MonoBehaviour:
   - requiredLevel: 4
     objectsToDisable:
     - {fileID: 606975966}
+    - {fileID: 420582821}
+    - {fileID: 280546448}
+    - {fileID: 1107481244}
     objectsToEnable:
     - {fileID: 185521833}
+    - {fileID: 669456257}
     movePlayer: 0
     targetPosition: {x: 0, y: 0, z: 0}
     targetRotation: {x: 0, y: 0, z: 0}
@@ -33523,11 +33527,11 @@ MonoBehaviour:
   interactText: Press E to Read
   noteContent: 'Mom and dad are going out now.
 
-    
+
 
     Remember to do your chores!
 
-    
+
 
     Breakfast
     and lunch is on the table.

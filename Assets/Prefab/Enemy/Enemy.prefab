@@ -323,7 +323,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bbb3d1359e1cf7743823fa7607a7423d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EnemyHealth
-  maxHealth: 3
+  maxHealth: 4
   currentHealth: 0
   knockbackForce: 5
   meshRenderers:

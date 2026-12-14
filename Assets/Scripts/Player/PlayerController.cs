@@ -405,6 +405,11 @@ public class PlayerController : MonoBehaviour
     {
         IsRespawnLocked = locked;
 
+        if (playerInput != null)
+        {
+            playerInput.SetInputLocked(locked);
+        }
+
         if (locked)
         {
             velocity.x = 0f;
@@ -412,8 +417,6 @@ public class PlayerController : MonoBehaviour
 
             isDashing = false;
             isKnockback = false;
-
-            playerInput.ResetMovementAbilities();
         }
     }
 }

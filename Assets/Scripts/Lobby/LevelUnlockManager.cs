@@ -27,6 +27,13 @@ public static class LevelUnlockManager
             PlayerPrefs.SetInt(UnlockedLevelKey, levelNumber);
             PlayerPrefs.Save();
 
+            LevelUnlockEnvironment[] environments = Object.FindObjectsByType<LevelUnlockEnvironment>(FindObjectsSortMode.None);
+
+            foreach (LevelUnlockEnvironment environment in environments)
+            {
+                environment.UpdateEnvironment();
+            }
+
             Debug.Log("Level " + levelNumber + " Unlocked!");
         }
     }

@@ -170,6 +170,9 @@ public class PlayerHealth : MonoBehaviour
 
         isDead = true;
 
+        if (playerController != null)
+            playerController.SetRespawnLocked(true);
+
         PlayDieSFX();
 
         StartCoroutine(DeathRoutine());
@@ -320,8 +323,8 @@ public class PlayerHealth : MonoBehaviour
         {
             playerController.enabled = true;
 
-            // Lock movement abilities during respawn
-            playerController.SetRespawnLocked(true);
+            // Unlock movement abilities immediately after respawn
+            playerController.SetRespawnLocked(false);
         }
 
         isDead = false;
@@ -340,12 +343,6 @@ public class PlayerHealth : MonoBehaviour
         yield return new WaitForSeconds(invincibilityDuration);
 
         isInvincible = false;
-
-        // Unlock player movement abilities
-        if (playerController != null)
-        {
-            playerController.SetRespawnLocked(false);
-        }
 
         Debug.Log("Player invincibility ended!");
     }
