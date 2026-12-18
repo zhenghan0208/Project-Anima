@@ -64,7 +64,9 @@ public class PlayerController : MonoBehaviour
     private Vector3 velocity;
     private PlayerAbility playerAbility;
     private bool isFrozen;
+    private bool isReadLocked;
     private PlayerAnimator playerAnimator;
+    private InsecticideAbility insecticideAbility;
 
     void Awake()
     {
@@ -78,6 +80,7 @@ public class PlayerController : MonoBehaviour
 
         rb.constraints = RigidbodyConstraints.FreezePositionZ | RigidbodyConstraints.FreezeRotation;
         playerAnimator = GetComponentInChildren<PlayerAnimator>();
+        insecticideAbility = GetComponent<InsecticideAbility>();
     }
 
     void Update()
@@ -151,7 +154,7 @@ public class PlayerController : MonoBehaviour
         if (isCelebrating)
             return;
 
-        if (isFrozen)
+        if (isFrozen || isReadLocked)
             return;
 
         float targetSpeed = playerInput.MoveInput * moveSpeed;
@@ -199,6 +202,12 @@ public class PlayerController : MonoBehaviour
         scale.x = Mathf.Abs(scale.x) * (facingRight ? 1 : -1);
 
         transform.localScale = scale;
+
+        // Sync facing direction with InsecticideAbility
+        if (insecticideAbility != null)
+        {
+            insecticideAbility.SetFacingDirection(facingRight);
+        }
     }
 
     void HandleJump()
@@ -209,7 +218,7 @@ public class PlayerController : MonoBehaviour
         if (isCelebrating)
             return;
 
-        if (isFrozen)
+        if (isFrozen || isReadLocked)
             return;
 
         if (playerInput.JumpPressed)
@@ -316,6 +325,9 @@ public class PlayerController : MonoBehaviour
         if (isCelebrating)
             return;
 
+        if (isFrozen || isReadLocked)
+            return;
+
         if (dashCooldownTimer > 0)
         {
             dashCooldownTimer -= Time.deltaTime;
@@ -398,6 +410,16 @@ public class PlayerController : MonoBehaviour
         {
             velocity.x = 0f;
             velocity.y = 0f;
+        }
+    }
+
+    public void SetRead(bool locked)
+    {
+        isReadLocked = locked;
+
+        if (locked)
+        {
+            velocity.x = 0f;
         }
     }
 

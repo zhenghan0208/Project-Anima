@@ -23,11 +23,26 @@ public class PuzzleGameManager : MonoBehaviour
     public GameObject pillow;
     public GameObject pillowTower;
 
+    [Header("Skip Cheat Code")]
+    public bool enableSkipCode = true;
+
+    public KeyCode[] skipSequence =
+    {
+        KeyCode.S,
+        KeyCode.K,
+        KeyCode.I,
+        KeyCode.P
+    };
+
+    [Header("Interaction")]
+    public PuzzleInteraction puzzleInteraction;
+
     private readonly List<PuzzleTile> tiles = new List<PuzzleTile>();
     private readonly List<PuzzleSlot> slots = new List<PuzzleSlot>();
     private readonly List<Sprite> generatedSprites = new List<Sprite>();
 
     private int correctTileCount;
+    private int currentSkipIndex;
     private bool isCompleted;
 
     void Start()
@@ -44,9 +59,38 @@ public class PuzzleGameManager : MonoBehaviour
 
     void Update()
     {
-        if (puzzleGamePanel != null && puzzleGamePanel.activeSelf && Input.GetKeyDown(KeyCode.Escape))
+        // ESC to close puzzle
+        if (puzzleGamePanel != null &&
+            puzzleGamePanel.activeSelf &&
+            Input.GetKeyDown(KeyCode.Escape))
         {
             ClosePuzzle();
+        }
+
+        // Skip cheat code
+        if (!enableSkipCode || isCompleted)
+            return;
+
+        if (Input.anyKeyDown)
+        {
+            if (Input.GetKeyDown(skipSequence[currentSkipIndex]))
+            {
+                currentSkipIndex++;
+
+                if (currentSkipIndex >= skipSequence.Length)
+                {
+                    SkipPuzzle();
+                }
+            }
+            else
+            {
+                currentSkipIndex = 0;
+
+                if (Input.GetKeyDown(skipSequence[0]))
+                {
+                    currentSkipIndex = 1;
+                }
+            }
         }
     }
 
@@ -60,7 +104,7 @@ public class PuzzleGameManager : MonoBehaviour
 
     public void OpenPuzzle()
     {
-        if (puzzleGamePanel == null)
+        if (puzzleGamePanel == null || isCompleted)
             return;
 
         puzzleGamePanel.SetActive(true);
@@ -106,7 +150,6 @@ public class PuzzleGameManager : MonoBehaviour
 
             Image slotImage = slotObject.GetComponent<Image>();
 
-            // Slightly visible empty slot.
             slotImage.color = new Color(1f, 1f, 1f, 0.12f);
             slotImage.raycastTarget = true;
 
@@ -211,11 +254,10 @@ public class PuzzleGameManager : MonoBehaviour
         if (slot.IsOccupied)
             return false;
 
-        // Check whether the piece belongs to this slot.
         if (tile.correctIndex != slot.slotIndex)
             return false;
 
-        // Correct placement.
+        // Correct placement
         tile.LockIntoSlot(slot);
 
         correctTileCount++;
@@ -231,12 +273,37 @@ public class PuzzleGameManager : MonoBehaviour
         return true;
     }
 
+    // ==============================
+    // SKIP PUZZLE
+    // ==============================
+
+    void SkipPuzzle()
+    {
+        if (isCompleted)
+            return;
+
+        Debug.Log("Skip Cheat Code Activated!");
+
+        if (puzzleGamePanel != null)
+            puzzleGamePanel.SetActive(true);
+
+        CompletePuzzle();
+    }
+
+    // ==============================
+    // PUZZLE COMPLETION
+    // ==============================
+
     void CompletePuzzle()
     {
+        if (isCompleted)
+            return;
+
         isCompleted = true;
 
         // Show completion UI
-        correctPanel.SetActive(true);
+        if (correctPanel != null)
+            correctPanel.SetActive(true);
 
         // Hide Pillow
         if (pillow != null)
@@ -287,7 +354,4 @@ public class PuzzleGameManager : MonoBehaviour
         if (puzzleInteraction != null)
             puzzleInteraction.UnlockPlayer();
     }
-
-    [Header("Interaction")]
-    public PuzzleInteraction puzzleInteraction;
 }

@@ -116,7 +116,7 @@ public class IcePrison : MonoBehaviour
             requiredHits - currentHits;
 
         hintText.text =
-            "Mouse Left Click to Attack to escape!\n" +
+            "Attack to escape!\n" +
             "Hits remaining: " +
             remainingHits;
     }

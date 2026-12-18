@@ -6,8 +6,13 @@ public class PickUpItem : MonoBehaviour, IInteractable
     [Header("Pickup Settings")]
     public string interactText = "Press E to Pick Up";
 
-    [Header("Unlock Object")]
+    [Header("Unlock Objects")]
     public GameObject unlockObject;
+    public GameObject unlockObject2;
+
+    [Header("Destroy Object")]
+    public GameObject destroyObject;
+    public GameObject destroyObject2;
 
     [Header("Settings")]
     public bool destroyAfterPickup = false;
@@ -60,16 +65,26 @@ public class PickUpItem : MonoBehaviour, IInteractable
 
         isCollected = true;
 
-        // Unlock assigned GameObject
+        // Unlock assigned GameObjects
         if (unlockObject != null)
         {
             unlockObject.SetActive(true);
         }
-        else
+
+        if (unlockObject2 != null)
         {
-            Debug.LogWarning(
-                "PickUpItem: Unlock Object is not assigned!"
-            );
+            unlockObject2.SetActive(true);
+        }
+
+        // Destroy assigned GameObject
+        if (destroyObject != null)
+        {
+            Destroy(destroyObject);
+        }
+
+        if (destroyObject2 != null)
+        {
+            Destroy(destroyObject2);
         }
 
         Debug.Log("Item Picked Up: " + gameObject.name);

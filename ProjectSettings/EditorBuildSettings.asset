@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/MainMenu.unity
     guid: 19fbe88daf3dad740bd7a033f89ee809
   - enabled: 1
+    path: Assets/Scenes/Opening.unity
+    guid: b2baf3375017707499d91fb95afbf81a
+  - enabled: 1
     path: Assets/Scenes/Lobby.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 1
@@ -23,5 +26,11 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Stage4.unity
     guid: af8f4c101eb3c184aab269c2b21887bd
+  - enabled: 1
+    path: Assets/Scenes/Ending.unity
+    guid: aff937ef7633c22469f48ead79ae5bf4
+  - enabled: 1
+    path: Assets/Scenes/Credit.unity
+    guid: 5605f9a675a447042af533e77666aa14
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

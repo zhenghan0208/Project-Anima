@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 public class MainMenuManager : MonoBehaviour
 {
     [Header("Scene")]
+    public string openingSceneName = "Opening";
     public string lobbySceneName = "Lobby";
 
     [Header("UI")]
@@ -28,9 +29,14 @@ public class MainMenuManager : MonoBehaviour
         // Reset Camera Animation and Player Position Records
         LevelUnlockEnvironment.ResetCameraAnimationRecords();
 
+        // Reset all dialogue trigger records
+        DialogueProgressManager.ResetAll();
+
+        EyeTransitionManager.Reset();
+
         PlayerPrefs.Save();
 
-        SceneManager.LoadScene(lobbySceneName);
+        SceneManager.LoadScene(openingSceneName);
     }
 
     // Continue Previous Game

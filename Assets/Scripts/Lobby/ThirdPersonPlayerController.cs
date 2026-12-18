@@ -22,7 +22,11 @@ public class ThirdPersonPlayerController : MonoBehaviour
     private float verticalVelocity;
     private Vector3 moveDirection;
 
+    private bool controlsLocked;
+    private bool blockJumpUntilRelease;
+
     public float CurrentSpeed { get; private set; }
+    public bool HasJumped { get; private set; }
 
     void Awake()
     {
@@ -44,10 +48,32 @@ public class ThirdPersonPlayerController : MonoBehaviour
         HandleMovement();
     }
 
+    // Dialogue Control Lock
+    public void SetControlsLocked(bool locked)
+    {
+        controlsLocked = locked;
+
+        if (locked)
+        {
+            CurrentSpeed = 0f;
+            moveDirection = Vector3.zero;
+        }
+        else
+        {
+            blockJumpUntilRelease = true;
+        }
+    }
+
     void HandleMovement()
     {
-        float horizontal = Input.GetAxisRaw("Horizontal");
-        float vertical = Input.GetAxisRaw("Vertical");
+        float horizontal = 0f;
+        float vertical = 0f;
+
+        if (!controlsLocked)
+        {
+            horizontal = Input.GetAxisRaw("Horizontal");
+            vertical = Input.GetAxisRaw("Vertical");
+        }
 
         Vector3 input = new Vector3(horizontal, 0f, vertical);
 
@@ -73,9 +99,9 @@ public class ThirdPersonPlayerController : MonoBehaviour
 
         controller.Move(velocity * Time.deltaTime);
 
-        CurrentSpeed = input.magnitude;
+        CurrentSpeed = controlsLocked ? 0f : input.magnitude;
 
-        if (moveDirection.sqrMagnitude > 0.001f)
+        if (!controlsLocked && moveDirection.sqrMagnitude > 0.001f)
         {
             Quaternion targetRotation =
                 Quaternion.LookRotation(moveDirection) *
@@ -101,6 +127,19 @@ public class ThirdPersonPlayerController : MonoBehaviour
 
     void HandleJump()
     {
+        if (blockJumpUntilRelease)
+        {
+            if (!Input.GetButton("Jump"))
+            {
+                blockJumpUntilRelease = false;
+            }
+
+            return;
+        }
+
+        if (controlsLocked)
+            return;
+
         PlayerCarrySystem carrySystem =
             GetComponent<PlayerCarrySystem>();
 
@@ -110,6 +149,7 @@ public class ThirdPersonPlayerController : MonoBehaviour
         if (controller.isGrounded && Input.GetButtonDown("Jump"))
         {
             verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            HasJumped = true;
             PlayJumpSFX();
         }
     }

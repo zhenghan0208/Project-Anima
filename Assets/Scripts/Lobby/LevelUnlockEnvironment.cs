@@ -22,6 +22,9 @@ public class LevelUnlockEnvironment : MonoBehaviour
         [Header("Camera Animation")]
         public GameObject cameraAnimation;
         public float animationDuration = 5f;
+
+        [Header("After Animation")]
+        public GameObject objectToDisable;
     }
 
     [Header("Environment Changes")]
@@ -160,6 +163,10 @@ public class LevelUnlockEnvironment : MonoBehaviour
         // Disable Camera Animation
         if (change.cameraAnimation != null)
             change.cameraAnimation.SetActive(false);
+
+        // Disable Object After Animation
+        if (change.objectToDisable != null)
+            change.objectToDisable.SetActive(false);
 
         // Show Player Skin
         if (playerSkinRenderers != null)

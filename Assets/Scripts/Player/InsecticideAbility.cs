@@ -6,7 +6,7 @@ using UnityEngine;
 public class InsecticideAbility : MonoBehaviour
 {
     [Header("Insecticide Settings")]
-    public KeyCode useKey = KeyCode.E;
+    public KeyCode useKey = KeyCode.F;
     public float attackRange = 8f;
 
     [Range(0f, 180f)]
@@ -135,15 +135,26 @@ public class InsecticideAbility : MonoBehaviour
     // ATTACK
     // =========================
 
+
     void PerformAttack()
     {
-        Vector3 attackDirection = GetAttackDirection();
+        Vector2 attackDirection = facingRight
+            ? Vector2.right
+            : Vector2.left;
 
-        Collider[] hitColliders =
-            Physics.OverlapSphere(transform.position, attackRange);
+        // Detect colliders in the XY plane, ignoring Z distance
+        Collider[] hitColliders = Physics.OverlapBox(
+            transform.position,
+            new Vector3(attackRange, attackRange, 100f),
+            Quaternion.identity,
+            Physics.AllLayers,
+            QueryTriggerInteraction.Collide
+        );
 
         HashSet<EnemyHealth> damagedEnemies =
             new HashSet<EnemyHealth>();
+
+        int detectedEnemies = 0;
 
         foreach (Collider hit in hitColliders)
         {
@@ -153,30 +164,32 @@ public class InsecticideAbility : MonoBehaviour
             if (enemy == null || damagedEnemies.Contains(enemy))
                 continue;
 
-            Vector3 directionToEnemy =
-                enemy.transform.position - transform.position;
+            Vector2 directionToEnemy =
+                (Vector2)(enemy.transform.position - transform.position);
 
-            // 2D: Only calculate X and Y directions
-            directionToEnemy.z = 0f;
-
+            // Check attack distance using X and Y only
             if (directionToEnemy.sqrMagnitude >
                 attackRange * attackRange)
                 continue;
 
-            directionToEnemy.Normalize();
-
-            float angle = Vector3.Angle(
+            float angle = Vector2.Angle(
                 attackDirection,
                 directionToEnemy
             );
 
+            // Check attack angle
             if (angle <= attackAngle / 2f)
             {
                 damagedEnemies.Add(enemy);
+                detectedEnemies++;
 
                 enemy.TakeDamage(damage, transform.position);
+
+                Debug.Log("Insecticide hit: " + enemy.name);
             }
         }
+
+        Debug.Log("Insecticide detected enemies: " + detectedEnemies);
     }
 
     // =========================

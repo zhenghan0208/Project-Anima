@@ -30,7 +30,6 @@ public class ArenaManager : MonoBehaviour
     public int flyingCountPerSide = 3;
 
     [Header("UI")]
-    public TMP_Text stageText;
     public TMP_Text enemyCountText;
     public GameObject victoryPanel;
 
@@ -249,9 +248,6 @@ public class ArenaManager : MonoBehaviour
 
         stageStarted = false;
         changingStage = false;
-
-        if (stageText != null)
-            stageText.text = "Stage " + currentStage;
 
         StartCoroutine(StageSpawnSequence());
     }
@@ -642,9 +638,6 @@ public class ArenaManager : MonoBehaviour
     {
         stageStarted = false;
         gameWon = true;
-
-        if (stageText != null)
-            stageText.text = "Victory!";
 
         if (enemyCountText != null)
             enemyCountText.text = "Enemies: 0";

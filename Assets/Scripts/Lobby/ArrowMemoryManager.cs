@@ -54,6 +54,19 @@ public class ArrowMemoryManager : MonoBehaviour
     public CinemachineCamera danceCamera;
     public int danceCameraPriority = 100;
 
+    [Header("Skip Cheat Code")]
+    public bool enableSkipCode = true;
+
+    public KeyCode[] skipSequence =
+    {
+    KeyCode.X,
+    KeyCode.K,
+    KeyCode.I,
+    KeyCode.P
+};
+
+    private int currentSkipIndex;
+
     private ArrowSpawner.ArrowDirection[] correctSequence;
     private ArrowSpawner.ArrowDirection[] playerSequence;
 
@@ -117,7 +130,14 @@ public class ArrowMemoryManager : MonoBehaviour
 
     void Update()
     {
-        if (!isPlaying || !isAcceptingInput)
+        if (!isPlaying)
+            return;
+
+        // Check Skip Cheat Code first
+        if (enableSkipCode && HandleSkipCode())
+            return;
+
+        if (!isAcceptingInput)
             return;
 
         HandlePlayerInput();
@@ -282,6 +302,7 @@ public class ArrowMemoryManager : MonoBehaviour
     {
         isAcceptingInput = false;
         inputCount = 0;
+        currentSkipIndex = 0;
 
         screenSequenceCompleted = false;
         tvSequenceCompleted = false;
@@ -680,5 +701,73 @@ public class ArrowMemoryManager : MonoBehaviour
             cameraInputController.enabled = cameraInputWasEnabled;
 
         RestoreCamera();
+    }
+
+    // =========================================
+    // Cheat Code Handling
+    // =========================================
+
+    bool HandleSkipCode()
+    {
+        if (skipSequence == null || skipSequence.Length == 0)
+            return false;
+
+        if (!Input.anyKeyDown)
+            return false;
+
+        if (Input.GetKeyDown(skipSequence[currentSkipIndex]))
+        {
+            currentSkipIndex++;
+
+            if (currentSkipIndex >= skipSequence.Length)
+            {
+                currentSkipIndex = 0;
+                SkipPuzzle();
+            }
+
+            return true;
+        }
+        else
+        {
+            currentSkipIndex = 0;
+
+            if (Input.GetKeyDown(skipSequence[0]))
+            {
+                currentSkipIndex = 1;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    void SkipPuzzle()
+    {
+        if (!isPlaying)
+            return;
+
+        Debug.Log("Skip Cheat Code Activated!");
+
+        // Stop arrow sequences
+        arrowSpawner.StopSequence();
+        tvArrowSpawner.StopSequence();
+
+        // Stop dance movement
+        StopDanceMovement();
+
+        // Stop accepting player input
+        isAcceptingInput = false;
+
+        // Hide wrong panels
+        SetPanel(wrongPanel, false);
+        SetPanel(tvWrongPanel, false);
+
+        // Show correct panels
+        SetPanel(correctPanel, true);
+        SetPanel(tvCorrectPanel, true);
+
+        SetInputText("Correct!");
+
+        Debug.Log("Arrow Memory Puzzle Skipped!");
     }
 }
